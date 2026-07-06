@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS Froggy 🐸 — Apprends JavaScript en sautant !</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐸</text></svg>">
+<style>
+  :root{
+    --vert:#4caf50; --vert-fonce:#388e3c; --creme:#fffdf5;
+    --bleu-etang:#2f8fc4; --encre:#243342; --rouge:#e05555;
+    --rayon:16px; --ombre:0 6px 20px rgba(20,50,80,.12);
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; min-height:100vh; color:var(--encre);
+    font-family:'Segoe UI', 'Trebuchet MS', system-ui, sans-serif;
+    background:linear-gradient(180deg,#bfe7f2 0%,#a8dcc9 60%,#8fd0a8 100%);
+  }
+  header{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    padding:14px 22px; background:rgba(255,255,255,.75); backdrop-filter:blur(6px);
+    box-shadow:0 2px 10px rgba(20,50,80,.08); position:sticky; top:0; z-index:20;
+  }
+  header h1{ font-size:1.35rem; margin:0; letter-spacing:.5px; }
+  header h1 .sous{ font-size:.8rem; font-weight:normal; color:#5a7186; display:block; }
+  #compteur{ margin-left:auto; font-weight:bold; color:var(--vert-fonce); background:#e8f5e9; padding:6px 14px; border-radius:999px; }
+  main{
+    max-width:1180px; margin:22px auto; padding:0 18px;
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start;
+  }
+  .carte{ background:var(--creme); border-radius:var(--rayon); box-shadow:var(--ombre); padding:18px 20px; }
+  .carte h2{ margin:0 0 8px; font-size:1.05rem; color:var(--vert-fonce); }
+  #fil{ color:#5a7186; font-size:.85rem; margin-bottom:2px; }
+  #titre-niveau{ font-size:1.3rem; margin:2px 0 10px; }
+  #lecon{ line-height:1.55; font-size:.95rem; }
+  #lecon code, #objectif code, #message code{
+    background:#eef3e6; border:1px solid #d8e2c8; border-radius:5px;
+    padding:1px 5px; font-family:Consolas, Menlo, monospace; font-size:.88em; color:#3c5a2e;
+  }
+  #objectif{ margin-top:10px; padding:10px 12px; background:#fff7dd; border:1px solid #f0e2a8; border-radius:10px; line-height:1.5; font-size:.95rem; }
+  .test-note{ margin-top:8px; font-size:.85rem; color:#8a6d1a; }
+
+  /* ------- Éditeur ------- */
+  .editeur-carte{ padding:0; overflow:hidden; }
+  .barre-editeur{ display:flex; align-items:center; gap:8px; padding:10px 14px; background:#16202b; }
+  .barre-editeur .pastille{ width:11px; height:11px; border-radius:50%; }
+  .barre-editeur .titre-fichier{ color:#7d93a8; font-size:.8rem; font-family:Consolas, monospace; margin-left:6px; }
+  .editeur-wrap{ position:relative; background:#1c2733; }
+  #surbrillance, #code{
+    margin:0; padding:14px 16px; width:100%; height:250px;
+    font:14px/1.65 Consolas, Menlo, 'Courier New', monospace;
+    white-space:pre; overflow:auto; tab-size:2; border:none;
+  }
+  #surbrillance{ color:#e8f0f8; pointer-events:none; }
+  #code{
+    position:absolute; inset:0; background:transparent; color:transparent;
+    caret-color:#ffe066; resize:none; outline:none;
+  }
+  #code::selection{ background:rgba(120,170,255,.35); }
+  .tok-com{ color:#6a8ba4; font-style:italic; }
+  .tok-str{ color:#9ece6a; }
+  .tok-kw{ color:#ff7ab2; }
+  .tok-lit{ color:#ff9e64; }
+  .tok-num{ color:#bb9af7; }
+  .tok-fn{ color:#7dcfff; }
+  .actions{ display:flex; gap:10px; flex-wrap:wrap; padding:12px 14px; background:#16202b; }
+  button{
+    font-family:inherit; font-size:.95rem; font-weight:600; cursor:pointer;
+    border:none; border-radius:10px; padding:9px 18px; transition:transform .1s, filter .15s;
+  }
+  button:hover{ filter:brightness(1.08); }
+  button:active{ transform:scale(.96); }
+  button:disabled{ opacity:.5; cursor:wait; }
+  .btn-executer{ background:var(--vert); color:white; box-shadow:0 3px 0 var(--vert-fonce); }
+  .btn-sec{ background:#33465a; color:#cfdeed; }
+  .btn-solution{ background:#8e6bc8; color:white; }
+  .cache{ display:none !important; }
+
+  #console{
+    background:#121a23; color:#9fd6a0; font:12.5px/1.6 Consolas, monospace;
+    padding:8px 14px; min-height:34px; max-height:110px; overflow:auto;
+    border-top:1px solid #263545; white-space:pre-wrap;
+  }
+  #console .vide{ color:#4d6377; font-style:italic; }
+
+  /* ------- Étang ------- */
+  #etang-carte{ position:sticky; top:84px; }
+  #etang{
+    position:relative; display:grid; gap:0; border-radius:14px; overflow:hidden;
+    background:linear-gradient(180deg,#4aa8dc 0%, #2f8fc4 55%, #23759f 100%);
+    box-shadow:inset 0 4px 18px rgba(0,30,60,.35);
+  }
+  .case{ position:relative; aspect-ratio:1; display:flex; align-items:center; justify-content:center; }
+  .case .etiquette{
+    position:absolute; top:3px; left:6px; font-size:calc(var(--cell,60px) * .19);
+    color:rgba(255,255,255,.65); font-weight:bold; pointer-events:none;
+  }
+  .case.eau::after{
+    content:''; position:absolute; width:44%; height:14%; border-radius:50%;
+    border:2px solid rgba(255,255,255,.22); border-top:none;
+    animation:vague 3.5s ease-in-out infinite;
+  }
+  @keyframes vague{ 0%,100%{ transform:scale(1); opacity:.5; } 50%{ transform:scale(1.25); opacity:.15; } }
+  .nenuphar-pad{
+    position:absolute; width:78%; height:78%; border-radius:50%;
+    background:radial-gradient(circle at 32% 30%, #7ed081, #4d9e52 70%, #3c7f42);
+    box-shadow:inset -3px -4px 8px rgba(0,50,0,.3), 0 2px 5px rgba(0,20,40,.35);
+  }
+  .nenuphar-pad::after{
+    content:''; position:absolute; right:8%; top:38%; width:34%; height:24%;
+    background:#2f8fc4; border-radius:0 50% 50% 0;
+    clip-path:polygon(100% 0, 0 50%, 100% 100%);
+  }
+  .case .contenu{ position:relative; z-index:2; font-size:calc(var(--cell,60px) * .42); }
+  #grenouille{
+    position:absolute; z-index:5; display:flex; align-items:center; justify-content:center;
+    transition:left .45s cubic-bezier(.45,.05,.55,1.4), top .45s cubic-bezier(.45,.05,.55,1.4);
+    pointer-events:none;
+  }
+  #grenouille .corps{ font-size:calc(var(--cell,60px) * .55); filter:drop-shadow(0 3px 3px rgba(0,20,40,.4)); }
+  #grenouille .corps.saut{ animation:hop .45s ease-out; }
+  @keyframes hop{ 0%{ transform:translateY(0) scale(1); } 45%{ transform:translateY(-55%) scale(1.15) ; } 100%{ transform:translateY(0) scale(1); } }
+  #grenouille .corps.coule{ animation:coule .8s ease-in forwards; }
+  @keyframes coule{ to{ transform:translateY(35%) rotate(20deg) scale(.7); opacity:.25; } }
+  #grenouille .corps.secoue{ animation:secoue .5s ease; }
+  @keyframes secoue{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-18%); } 75%{ transform:translateX(18%); } }
+  .bulle{
+    position:absolute; bottom:92%; left:50%; transform:translateX(-50%);
+    background:white; border-radius:12px; padding:4px 10px; font-size:.8rem; font-weight:600;
+    white-space:nowrap; box-shadow:0 2px 8px rgba(0,20,40,.25); animation:bulleAnim 1.1s ease forwards; z-index:9;
+  }
+  .bulle::after{ content:''; position:absolute; top:100%; left:50%; margin-left:-5px; border:5px solid transparent; border-top-color:white; }
+  @keyframes bulleAnim{ 0%{ opacity:0; transform:translate(-50%,6px); } 15%,80%{ opacity:1; transform:translate(-50%,0); } 100%{ opacity:0; } }
+  .eclabousse{ position:absolute; z-index:6; font-size:calc(var(--cell,60px)*.5); animation:splashPop .8s ease-out forwards; pointer-events:none; }
+  @keyframes splashPop{ 0%{ transform:scale(.3); opacity:0; } 30%{ transform:scale(1.25); opacity:1; } 100%{ transform:scale(1); opacity:0; } }
+
+  #message{ margin-top:14px; padding:12px 14px; border-radius:12px; line-height:1.55; font-size:.95rem; animation:apparait .3s ease; }
+  @keyframes apparait{ from{ opacity:0; transform:translateY(5px); } }
+  #message.info{ background:#e7f2fb; border:1px solid #c4dff2; }
+  #message.erreur{ background:#fdecec; border:1px solid #f2c4c4; color:#9c2f2f; }
+  #message.succes{ background:#e8f7e9; border:1px solid #bfe6c2; color:#22662a; }
+  #message.indice{ background:#f3edfd; border:1px solid #dccdf5; color:#5a3d8f; }
+  #message pre{
+    background:#1c2733; color:#e8f0f8; padding:10px 12px; border-radius:8px;
+    font:13px/1.6 Consolas, monospace; overflow:auto; margin:8px 0;
+  }
+  #message .btn-suivant{ background:var(--vert); color:white; margin-top:8px; box-shadow:0 3px 0 var(--vert-fonce); }
+  #message .btn-copier{ background:#33465a; color:#cfdeed; margin-top:4px; }
+  .astuce-clavier{ text-align:center; color:#4c6c5b; font-size:.8rem; margin:4px 0 26px; }
+
+  /* ------- Panneau de niveaux ------- */
+  #overlay{
+    position:fixed; inset:0; background:rgba(20,40,55,.55); z-index:50;
+    display:flex; align-items:center; justify-content:center; padding:18px;
+  }
+  #panneau-niveaux{
+    background:var(--creme); border-radius:18px; padding:22px 26px; max-width:640px; width:100%;
+    max-height:85vh; overflow:auto; box-shadow:0 12px 40px rgba(0,20,40,.35);
+  }
+  #panneau-niveaux h2{ margin:0 0 14px; }
+  .ligne-monde{ padding:10px 0; border-bottom:1px dashed #dfe6d8; }
+  .ligne-monde .entete{ display:flex; align-items:baseline; gap:8px; margin-bottom:8px; }
+  .ligne-monde .entete b{ font-size:1rem; }
+  .ligne-monde .entete .desc{ color:#7a8b9c; font-size:.82rem; }
+  .ligne-monde.verrouille{ opacity:.55; }
+  .puces{ display:flex; gap:8px; flex-wrap:wrap; }
+  .puce{
+    width:40px; height:40px; border-radius:10px; font-weight:bold; font-size:.95rem;
+    background:#e6eef4; color:#42586d; border:2px solid transparent; padding:0;
+  }
+  .puce.fait{ background:#c9ecc9; color:#2a6e32; }
+  .puce.courant{ border-color:var(--vert-fonce); }
+  .fermer-panneau{ background:#e6eef4; color:#42586d; margin-top:14px; }
+
+  @media (max-width: 940px){
+    main{ grid-template-columns:1fr; }
+    #etang-carte{ position:static; order:-1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐸 JS Froggy <span class="sous">Apprends JavaScript en sautant de nénuphar en nénuphar</span></h1>
+  <span id="compteur">0 / 10 ✓</span>
+  <button class="btn-sec" id="btn-niveaux">🗺️ Niveaux</button>
+</header>
+
+<main>
+  <section>
+    <div class="carte">
+      <div id="fil"></div>
+      <h2 id="titre-niveau"></h2>
+      <div id="lecon"></div>
+      <div id="objectif"></div>
+    </div>
+
+    <div class="carte editeur-carte" style="margin-top:18px;">
+      <div class="barre-editeur">
+        <span class="pastille" style="background:#ff5f57"></span>
+        <span class="pastille" style="background:#febc2e"></span>
+        <span class="pastille" style="background:#28c840"></span>
+        <span class="titre-fichier">grenouille.js</span>
+      </div>
+      <div class="editeur-wrap">
+        <pre id="surbrillance" aria-hidden="true"></pre>
+        <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      </div>
+      <div id="console"><span class="vide">Les console.log(...) de ton code s'affichent ici.</span></div>
+      <div class="actions">
+        <button class="btn-executer" id="btn-executer">▶ Exécuter</button>
+        <button class="btn-sec" id="btn-reset">↺ Réinitialiser</button>
+        <button class="btn-sec" id="btn-indice">💡 Indice</button>
+        <button class="btn-solution cache" id="btn-solution">🔑 Solution</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="etang-carte">
+    <div class="carte">
+      <h2>L'étang</h2>
+      <div id="etang"></div>
+      <div id="message" class="info"></div>
+    </div>
+    <p class="astuce-clavier">Astuce : Ctrl + Entrée exécute ton code directement.</p>
+  </section>
+</main>
+
+<div id="overlay" class="cache">
+  <div id="panneau-niveaux"></div>
+</div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   JS FROGGY — moteur de jeu
+   Architecture : chaque monde contient des niveaux ; chaque niveau
+   définit son étang, son code initial, une API exposée au joueur,
+   des scénarios de test et une fonction de validation.
+   Pour ajouter un monde : compléter son tableau `niveaux` ci-dessous.
+   ===================================================================== */
+
+// ---------- Simulation de l'étang ----------
+
+function creerSim(etang){
+  return {
+    etang: etang,
+    frog: { x: etang.frog.x, y: etang.frog.y },
+    actions: [],
+    morte: false, tombee: false, mordu: false, horsLimites: false,
+    cogne: false, attendu: false, mangees: 0
+  };
+}
+
+function celluleDe(etang, x, y){
+  return (etang.cellules || []).find(c => c.x === x && c.y === y) || null;
+}
+
+function allerA(sim, x, y){
+  if (sim.morte) return;
+  const cols = sim.etang.cols, rows = sim.etang.rows;
+  if (typeof x !== 'number' || typeof y !== 'number' || !isFinite(x) || !isFinite(y)){
+    sim.horsLimites = true; sim.morte = true; return;
+  }
+  x = Math.round(x); y = Math.round(y);
+  if (x < 0 || x >= cols || y < 0 || y >= rows){
+    sim.horsLimites = true; sim.morte = true;
+    const cx = Math.max(0, Math.min(cols - 1, x));
+    const cy = Math.max(0, Math.min(rows - 1, y));
+    sim.actions.push({ type:'saut', x:cx, y:cy }, { type:'splash' });
+    sim.frog = { x:cx, y:cy };
+    return;
+  }
+  const cell = celluleDe(sim.etang, x, y);
+  if (cell && cell.type === 'rocher'){
+    sim.cogne = true;
+    sim.actions.push({ type:'bonk' });
+    return;
+  }
+  sim.actions.push({ type:'saut', x:x, y:y });
+  sim.frog = { x:x, y:y };
+  if (!cell || cell.type !== 'nenuphar'){
+    sim.tombee = true; sim.morte = true;
+    sim.actions.push({ type:'splash' });
+    return;
+  }
+  if (cell.serpent){
+    sim.mordu = true; sim.morte = true;
+    sim.actions.push({ type:'serpent' });
+    return;
+  }
+  if (cell.mouche){
+    sim.mangees++;
+    sim.actions.push({ type:'mange', x:x, y:y });
+  }
+}
+
+function attendre(sim){
+  if (sim.morte) return;
+  sim.attendu = true;
+  sim.actions.push({ type:'attend' });
+}
+
+// Petit constructeur d'étang : nénuphars = liste de [x,y] ou [x,y,'mouche'|'serpent']
+function etang(cols, rows, frogX, frogY, pads, extras){
+  const cellules = pads.map(p => ({
+    x: p[0], y: p[1], type: 'nenuphar',
+    mouche: p[2] === 'mouche', serpent: p[2] === 'serpent'
+  }));
+  (extras || []).forEach(e => cellules.push({ x:e[0], y:e[1], type:e[2] }));
+  return { cols: cols, rows: rows, frog: { x:frogX, y:frogY }, cellules: cellules };
+}
+
+// ---------- Définition des mondes et niveaux ----------
+
+const MONDES = [
+{
+  id: 1, nom: "Les bases", emoji: "🌱",
+  description: "variables, types, opérateurs",
+  niveaux: [
+  {
+    titre: "Ta première variable",
+    lecon: `📖 Une <b>variable</b> est une boîte avec un nom, dans laquelle on range une valeur.
+      On la crée avec le mot-clé <code>let</code> : <code>let age = 7;</code>
+      Ensuite, on peut utiliser cette valeur partout grâce à son nom.
+      Ici, la variable <code>position</code> dira à la grenouille sur quelle case sauter.`,
+    objectif: `Les cases de l'étang sont numérotées à partir de <b>0</b> (regarde les petites étiquettes).
+      Donne à <code>position</code> la bonne valeur pour que la grenouille saute sur le nénuphar et attrape la mouche 🪰.`,
+    codeInitial: "// L'étang est numéroté de 0 à 6.\n// La mouche est sur le nénuphar de la case 4.\n\nlet position = 0;\n",
+    indice: "Écris le numéro de la case du nénuphar après le signe =. Les cases sont numérotées à partir de 0, donc la 5e case porte le numéro 4.",
+    solution: "let position = 4;",
+    etang: etang(7, 1, 0, 0, [[0,0],[4,0,'mouche']]),
+    extract: ['position'],
+    after: function(v, sim){
+      if (typeof v.position !== 'number')
+        return "La variable position doit contenir un nombre. As-tu bien écrit let position = ... avec un chiffre ?";
+      allerA(sim, v.position, 0);
+    },
+    check: function(sim){
+      if (sim.frog.x === 4 && sim.mangees > 0) return true;
+      return "La grenouille est sur la case " + sim.frog.x + ", mais la mouche est sur la case 4 !";
+    }
+  },
+  {
+    titre: "Les constantes",
+    lecon: `📖 Quand une valeur ne doit <b>jamais changer</b>, on utilise <code>const</code> au lieu de <code>let</code> :
+      <code>const vitesse = 10;</code>
+      Essayer de modifier une constante provoque une erreur.
+      On peut copier la valeur d'une variable dans une autre : <code>let b = a;</code>`,
+    objectif: `La constante <code>cible</code> contient déjà la position du nénuphar.
+      Donne sa valeur à <code>position</code> en utilisant <b>le nom de la constante</b>, pas le nombre directement !`,
+    codeInitial: "// Cette valeur ne changera jamais : c'est une constante.\nconst cible = 6;\n\n// Utilise la variable cible (pas le nombre directement !)\nlet position = 0;\n",
+    indice: "Remplace 0 par le nom de la constante : position = cible (sans guillemets, c'est un nom de variable).",
+    solution: "const cible = 6;\n\nlet position = cible;",
+    etang: etang(8, 1, 0, 0, [[0,0],[6,0,'mouche']]),
+    extract: ['position'],
+    requis: [{ re: /position\s*=\s*cible\b/, msg: "Utilise le nom de la constante : let position = cible;" }],
+    after: function(v, sim){
+      if (typeof v.position !== 'number')
+        return "position doit recevoir un nombre — copie la valeur de cible !";
+      allerA(sim, v.position, 0);
+    },
+    check: function(sim){
+      if (sim.frog.x === 6 && sim.mangees > 0) return true;
+      return "La grenouille est sur la case " + sim.frog.x + ", mais la mouche est sur la case 6 !";
+    }
+  },
+  {
+    titre: "Les opérateurs",
+    lecon: `📖 JavaScript sait calculer ! Les <b>opérateurs</b> :
+      <code>+</code> addition, <code>-</code> soustraction, <code>*</code> multiplication, <code>/</code> division.
+      On peut ranger le résultat d'un calcul dans une variable :
+      <code>let total = 3 + 2;</code> → total vaut 5.`,
+    objectif: `La grenouille fait <b>2 bonds de 4 cases</b>.
+      Calcule sa position finale avec une <b>multiplication</b> — n'écris pas 8 directement !`,
+    codeInitial: "// La grenouille fait 2 bonds de 4 cases.\n// Calcule sa position finale avec une multiplication.\n\nlet position = 0;\n",
+    indice: "2 bonds de 4 cases = 2 * 4. En JavaScript, la multiplication s'écrit avec une étoile *.",
+    solution: "let position = 2 * 4;",
+    etang: etang(9, 1, 0, 0, [[0,0],[8,0,'mouche']]),
+    extract: ['position'],
+    requis: [{ re: /position\s*=[^;\n]*[*+/-]/, msg: "Utilise un calcul avec un opérateur (comme *) au lieu d'écrire le nombre directement !" }],
+    after: function(v, sim){
+      if (typeof v.position !== 'number')
+        return "position doit contenir le résultat d'un calcul (un nombre).";
+      allerA(sim, v.position, 0);
+    },
+    check: function(sim){
+      if (sim.frog.x === 8 && sim.mangees > 0) return true;
+      return "La grenouille est sur la case " + sim.frog.x + " au lieu de la case 8. Vérifie ton calcul !";
+    }
+  },
+  {
+    titre: "Deux dimensions",
+    lecon: `📖 On peut créer <b>plusieurs variables</b>, une par ligne.
+      Pour se repérer dans un plan, on utilise deux nombres :
+      <code>x</code> pour la colonne (de gauche à droite) et <code>y</code> pour la ligne (de haut en bas).
+      Les deux commencent à 0, comme les cases de l'étang.`,
+    objectif: `L'étang est maintenant en 2D ! Chaque case affiche ses coordonnées <code>x,y</code>.
+      Règle <code>x</code> et <code>y</code> pour atterrir sur le nénuphar de la mouche 🪰.`,
+    codeInitial: "// x = la colonne (de gauche à droite, à partir de 0)\n// y = la ligne (de haut en bas, à partir de 0)\n\nlet x = 0;\nlet y = 0;\n",
+    indice: "Regarde les petites étiquettes sur les cases : la mouche est à la colonne 4 et la ligne 3, donc x = 4 et y = 3.",
+    solution: "let x = 4;\nlet y = 3;",
+    etang: etang(6, 5, 0, 0, [[0,0],[4,3,'mouche']], [[2,2,'rocher']]),
+    extract: ['x','y'],
+    after: function(v, sim){
+      if (typeof v.x !== 'number' || typeof v.y !== 'number')
+        return "x et y doivent tous les deux contenir des nombres.";
+      allerA(sim, v.x, v.y);
+    },
+    check: function(sim){
+      if (sim.frog.x === 4 && sim.frog.y === 3 && sim.mangees > 0) return true;
+      return "La grenouille est en (" + sim.frog.x + "," + sim.frog.y + "), mais la mouche est en (4,3) !";
+    }
+  },
+  {
+    titre: "Les types de valeurs",
+    lecon: `📖 Une variable peut contenir différents <b>types</b> de valeurs :
+      un <b>nombre</b> (<code>42</code>), une <b>chaîne de caractères</b> — du texte entre guillemets (<code>"salut"</code>),
+      ou un <b>booléen</b> — vrai ou faux (<code>true</code> / <code>false</code>).
+      Le type détermine ce qu'on peut faire avec la valeur.`,
+    objectif: `Trois variables à régler : <code>position</code> = la case de la mouche (un nombre),
+      <code>nom</code> = un nom pour ta grenouille (un texte <b>entre guillemets</b>),
+      et <code>pretASauter</code> = <code>true</code>, sinon la grenouille refuse de bouger !`,
+    codeInitial: "// Trois types différents ici.\n// 1. position - un nombre (la case de la mouche)\n// 2. nom - un texte entre guillemets (le nom de ta grenouille)\n// 3. pretASauter - un booléen (true ou false)\n\nlet position = 0;\nlet nom = \"\";\nlet pretASauter = false;\n",
+    indice: "Trois choses à modifier : position = 5, un nom entre guillemets comme \"Kermit\", et pretASauter = true (sans guillemets, c'est un booléen).",
+    solution: "let position = 5;\nlet nom = \"Kermit\";\nlet pretASauter = true;",
+    etang: etang(7, 1, 0, 0, [[0,0],[5,0,'mouche']]),
+    extract: ['position','nom','pretASauter'],
+    after: function(v, sim){
+      if (typeof v.position !== 'number') return "position doit être un nombre.";
+      if (typeof v.nom !== 'string' || v.nom.length === 0)
+        return "nom doit être un texte non vide, entre guillemets. Exemple : \"Kermit\".";
+      if (v.pretASauter !== true)
+        return "La grenouille n'est pas prête ! pretASauter doit valoir true (sans guillemets).";
+      allerA(sim, v.position, 0);
+    },
+    check: function(sim){
+      if (sim.frog.x === 5 && sim.mangees > 0) return true;
+      return "La grenouille est sur la case " + sim.frog.x + ", mais la mouche est sur la case 5 !";
+    },
+    bravo: function(v){ return "🎉 Bravo, <b>" + echapper(v.nom) + "</b> a attrapé la mouche ! Tu maîtrises les bases."; }
+  }
+  ]
+},
+{
+  id: 2, nom: "Les conditions", emoji: "🔀",
+  description: "if/else, comparaisons, ternaires, && et ||",
+  niveaux: [
+  {
+    titre: "Le if",
+    lecon: `📖 Avec <code>if</code>, ton code peut <b>prendre des décisions</b> :
+      <code>if (condition) { ... }</code> — le bloc entre accolades ne s'exécute que si la condition est vraie.
+      Pour comparer deux valeurs, on utilise le triple égal : <code>===</code>
+      (le simple <code>=</code> sert à ranger une valeur, pas à comparer !).`,
+    objectif: `La variable <code>caseSuivante</code> vaut <code>"nenuphar"</code> ou <code>"eau"</code>.
+      Appelle <code>saute()</code> <b>seulement</b> si c'est un nénuphar — sinon, plouf !`,
+    codeInitial: "// caseSuivante vaut \"nenuphar\" ou \"eau\"\n// saute() fait avancer la grenouille d'une case\n\nif (caseSuivante === \"???\") {\n  saute();\n}\n",
+    indice: "Remplace ??? par nenuphar (en gardant les guillemets). La comparaison s'écrit avec trois signes égal : ===.",
+    solution: "if (caseSuivante === \"nenuphar\") {\n  saute();\n}",
+    requis: [{ re: /\bif\s*\(/, msg: "Utilise une instruction if ( ... ) { ... } !" }],
+    scenarios: [
+      { label: "la case suivante est un nénuphar", env: { caseSuivante: "nenuphar" },
+        etang: etang(5, 1, 0, 0, [[0,0],[1,0,'mouche']]) },
+      { label: "la case suivante est de l'eau", env: { caseSuivante: "eau" },
+        etang: etang(5, 1, 0, 0, [[0,0]]) }
+    ],
+    api: function(sim){
+      return { saute: function(){ allerA(sim, sim.frog.x + 1, sim.frog.y); } };
+    },
+    check: function(sim, v, env){
+      if (env.caseSuivante === "nenuphar"){
+        if (sim.frog.x === 1) return true;
+        return "La case suivante est un nénuphar : la grenouille aurait dû sauter ! Appelle saute() dans le if.";
+      }
+      if (sim.frog.x === 0) return true;
+      return "La case suivante est de l'eau : la grenouille ne devait pas sauter !";
+    }
+  },
+  {
+    titre: "if / else",
+    lecon: `📖 <code>else</code> veut dire « sinon » :
+      <code>if (condition) { planA } else { planB }</code>
+      Si la condition est vraie, le plan A s'exécute ; sinon c'est le plan B.
+      Exactement un des deux blocs s'exécute, jamais les deux.`,
+    objectif: `La variable <code>terrain</code> vaut <code>"nenuphar"</code> ou <code>"rocher"</code>.
+      Si c'est un nénuphar, <code>saute()</code>. Sinon, <code>attends()</code> sagement — se cogner à un rocher, ça fait mal !`,
+    codeInitial: "// terrain vaut \"nenuphar\" ou \"rocher\"\n// saute()   - avance d'une case\n// attends() - la grenouille attend sagement\n\nif (terrain === \"nenuphar\") {\n  // ...\n} else {\n  // ...\n}\n",
+    indice: "Mets saute(); dans le premier bloc entre accolades, et attends(); dans le bloc du else.",
+    solution: "if (terrain === \"nenuphar\") {\n  saute();\n} else {\n  attends();\n}",
+    requis: [{ re: /\belse\b/, msg: "Utilise un bloc else pour le cas du rocher !" }],
+    scenarios: [
+      { label: "le terrain est un nénuphar", env: { terrain: "nenuphar" },
+        etang: etang(5, 1, 0, 0, [[0,0],[1,0,'mouche']]) },
+      { label: "le terrain est un rocher", env: { terrain: "rocher" },
+        etang: etang(5, 1, 0, 0, [[0,0]], [[1,0,'rocher']]) }
+    ],
+    api: function(sim){
+      return {
+        saute: function(){ allerA(sim, sim.frog.x + 1, sim.frog.y); },
+        attends: function(){ attendre(sim); }
+      };
+    },
+    check: function(sim, v, env){
+      if (env.terrain === "nenuphar"){
+        if (sim.frog.x === 1) return true;
+        return "C'est un nénuphar : la grenouille devait sauter dessus !";
+      }
+      if (sim.cogne) return "Ouille ! La grenouille s'est cognée contre le rocher. Appelle attends() dans le bloc else !";
+      if (!sim.attendu) return "Face à un rocher, la grenouille doit appeler attends() !";
+      return true;
+    }
+  },
+  {
+    titre: "Comparer des nombres",
+    lecon: `📖 Pour comparer des nombres :
+      <code>&gt;</code> plus grand, <code>&lt;</code> plus petit,
+      <code>&gt;=</code> plus grand ou égal, <code>&lt;=</code> plus petit ou égal.
+      Ces comparaisons donnent un booléen (<code>true</code> ou <code>false</code>),
+      parfait pour un <code>if</code> : <code>if (age &gt;= 18) { ... }</code>`,
+    objectif: `La variable <code>energie</code> contient un nombre entre 0 et 10.
+      Si <code>energie</code> est <b>supérieure ou égale à 5</b>, fais un <code>grandSaut()</code> (bond de 3 cases).
+      Sinon, un <code>petitSaut()</code> (1 case) — un grand saut épuiserait la grenouille !`,
+    codeInitial: "// energie contient un nombre entre 0 et 10\n// grandSaut() - bond de 3 cases (fatigant !)\n// petitSaut() - bond d'une seule case\n\n// Fais un grand saut si l'energie est suffisante, sinon un petit saut\n",
+    indice: "if (energie >= 5) { grandSaut(); } else { petitSaut(); }  — la comparaison « supérieur ou égal » s'écrit >=.",
+    solution: "if (energie >= 5) {\n  grandSaut();\n} else {\n  petitSaut();\n}",
+    requis: [
+      { re: /\bif\s*\(/, msg: "Utilise une instruction if !" },
+      { re: /(>=|<=|>|<)/, msg: "Compare energie avec un opérateur comme >= !" }
+    ],
+    scenarios: [
+      { label: "energie vaut 8 (en pleine forme)", env: { energie: 8 },
+        etang: etang(5, 1, 0, 0, [[0,0],[3,0,'mouche']]) },
+      { label: "energie vaut 2 (fatiguée)", env: { energie: 2 },
+        etang: etang(5, 1, 0, 0, [[0,0],[1,0,'mouche']]) }
+    ],
+    api: function(sim){
+      return {
+        grandSaut: function(){ allerA(sim, sim.frog.x + 3, sim.frog.y); },
+        petitSaut: function(){ allerA(sim, sim.frog.x + 1, sim.frog.y); }
+      };
+    },
+    check: function(sim, v, env){
+      if (env.energie >= 5){
+        if (sim.frog.x === 3) return true;
+        return "Avec energie = " + env.energie + ", la grenouille a assez de force pour un grandSaut() jusqu'à la case 3 !";
+      }
+      if (sim.frog.x === 1) return true;
+      return "Avec energie = " + env.energie + ", un grand saut est trop fatigant ! Fais un petitSaut().";
+    }
+  },
+  {
+    titre: "L'opérateur ternaire",
+    lecon: `📖 Le <b>ternaire</b> est un mini if/else qui <b>produit une valeur</b> :
+      <code>condition ? valeurSiVrai : valeurSiFaux</code>
+      Exemple : <code>let prix = age &lt; 12 ? 5 : 10;</code>
+      → prix vaut 5 pour les enfants, 10 sinon. Pratique pour choisir entre deux valeurs en une ligne !`,
+    objectif: `La variable <code>distance</code> contient le nombre de cases jusqu'à la cible,
+      mais la grenouille ne peut pas sauter <b>plus de 4 cases</b>.
+      Avec un ternaire, donne à <code>saut</code> la valeur de <code>distance</code> si elle est ≤ 4, et 4 sinon.`,
+    codeInitial: "// La variable distance contient le nombre de cases a franchir.\n// Mais la grenouille ne peut pas sauter plus de 4 cases !\n// Remplace 0 par une expression ternaire.\n\nlet saut = 0;\n",
+    indice: "La forme du ternaire : let saut = condition ? valeurSiVrai : valeurSiFaux. Ici la condition est distance <= 4.",
+    solution: "let saut = distance <= 4 ? distance : 4;",
+    requis: [
+      { re: /\?/, msg: "Utilise un opérateur ternaire : condition ? valeurA : valeurB" },
+      { re: /:/, msg: "Il manque le deux-points du ternaire : condition ? valeurA : valeurB" }
+    ],
+    scenarios: [
+      { label: "distance vaut 3 (cible proche)", env: { distance: 3 },
+        etang: etang(6, 1, 0, 0, [[0,0],[3,0,'mouche']]) },
+      { label: "distance vaut 6 (cible trop loin)", env: { distance: 6 },
+        etang: etang(7, 1, 0, 0, [[0,0],[4,0],[6,0,'mouche']]) }
+    ],
+    extract: ['saut'],
+    after: function(v, sim){
+      if (typeof v.saut !== 'number')
+        return "saut doit contenir un nombre calculé avec le ternaire.";
+      allerA(sim, sim.frog.x + v.saut, sim.frog.y);
+    },
+    check: function(sim, v, env){
+      const attendu = env.distance <= 4 ? env.distance : 4;
+      if (sim.frog.x === attendu) return true;
+      return "Avec distance = " + env.distance + ", le saut devrait être de " + attendu +
+             " cases, mais la grenouille est sur la case " + sim.frog.x + ".";
+    }
+  },
+  {
+    titre: "ET logique (&&)",
+    lecon: `📖 On peut <b>combiner des conditions</b> :
+      <code>a && b</code> est vrai si <b>les deux</b> sont vraies (ET),
+      <code>a || b</code> est vrai si <b>au moins une</b> est vraie (OU),
+      <code>!a</code> inverse un booléen (NON).
+      Exemple : <code>if (faim && !danger) { manger(); }</code>`,
+    objectif: `Deux variables : <code>caseSuivante</code> (<code>"nenuphar"</code> ou <code>"eau"</code>)
+      et <code>serpent</code> (<code>true</code> s'il y a un serpent 🐍 dessus).
+      Saute <b>seulement</b> si la case est un nénuphar <b>ET</b> qu'il n'y a pas de serpent !`,
+    codeInitial: "// caseSuivante vaut \"nenuphar\" ou \"eau\"\n// serpent vaut true ou false\n// Saute seulement si nenuphar ET pas de serpent !\n\n",
+    indice: "Combine les deux conditions avec && : caseSuivante === \"nenuphar\" && serpent === false (ou !serpent).",
+    solution: "if (caseSuivante === \"nenuphar\" && serpent === false) {\n  saute();\n}",
+    requis: [{ re: /&&/, msg: "Combine les deux conditions avec l'opérateur && !" }],
+    scenarios: [
+      { label: "un nénuphar, pas de serpent", env: { caseSuivante: "nenuphar", serpent: false },
+        etang: etang(5, 1, 0, 0, [[0,0],[1,0,'mouche']]) },
+      { label: "un nénuphar avec un serpent dessus", env: { caseSuivante: "nenuphar", serpent: true },
+        etang: etang(5, 1, 0, 0, [[0,0],[1,0,'serpent']]) },
+      { label: "de l'eau, pas de serpent", env: { caseSuivante: "eau", serpent: false },
+        etang: etang(5, 1, 0, 0, [[0,0]]) }
+    ],
+    api: function(sim){
+      return { saute: function(){ allerA(sim, sim.frog.x + 1, sim.frog.y); } };
+    },
+    check: function(sim, v, env){
+      const doitSauter = env.caseSuivante === "nenuphar" && !env.serpent;
+      if (doitSauter){
+        if (sim.frog.x === 1) return true;
+        return "La voie est libre : la grenouille aurait dû sauter !";
+      }
+      if (sim.frog.x === 0) return true;
+      return "La grenouille ne devait pas sauter dans cette situation !";
+    },
+    bravo: function(){ return "🎉 Magnifique ! Tu as terminé le monde des conditions. La grenouille te dit merci 🐸"; }
+  }
+  ]
+},
+{ id: 3, nom: "Les boucles", emoji: "🔁", description: "for, while, for...of", niveaux: [], verrouille: true },
+{ id: 4, nom: "Les fonctions", emoji: "📦", description: "paramètres, return, fléchées", niveaux: [], verrouille: true },
+{ id: 5, nom: "Les tableaux", emoji: "📚", description: "push, map, filter, reduce", niveaux: [], verrouille: true },
+{ id: 6, nom: "Les objets", emoji: "🎁", description: "propriétés, méthodes, destructuring", niveaux: [], verrouille: true },
+{ id: 7, nom: "DOM & événements", emoji: "🖱️", description: "querySelector, addEventListener", niveaux: [], verrouille: true },
+{ id: 8, nom: "Avancé", emoji: "🚀", description: "async/await, closures, classes", niveaux: [], verrouille: true }
+];
+
+// ---------- État global ----------
+
+const $ = function(s){ return document.querySelector(s); };
+let mondeIdx = 0, niveauIdx = 0;
+const progression = { faits: new Set(), echecs: {}, brouillons: {} };
+let animationEnCours = false;
+
+const TOTAL_NIVEAUX = MONDES.reduce(function(n, m){ return n + m.niveaux.length; }, 0);
+
+function niveauCourant(){ return MONDES[mondeIdx].niveaux[niveauIdx]; }
+function cleNiveau(m, n){
+  if (m === undefined){ m = mondeIdx; n = niveauIdx; }
+  return MONDES[m].id + "-" + (n + 1);
+}
+function etangAffiche(niv){ return niv.scenarios ? niv.scenarios[0].etang : niv.etang; }
+
+// ---------- Sandbox d'exécution ----------
+
+const GLOBAUX_BLOQUES = ['window','document','globalThis','self','top','parent','frames',
+  'fetch','XMLHttpRequest','WebSocket','localStorage','sessionStorage','indexedDB',
+  'alert','confirm','prompt','open','close','setTimeout','setInterval',
+  'requestAnimationFrame','Function','Worker','navigator','location','history'];
+
+let journalConsole = [];
+function formater(v){
+  if (typeof v === 'string') return v;
+  if (typeof v === 'object' && v !== null){
+    try { return JSON.stringify(v); } catch(e){ return String(v); }
+  }
+  return String(v);
+}
+function creerConsole(capture){
+  const pousser = function(prefixe){
+    return function(){
+      if (!capture) return;
+      const args = Array.prototype.slice.call(arguments).map(formater).join(' ');
+      journalConsole.push(prefixe + args);
+    };
+  };
+  return { log: pousser(''), info: pousser(''), warn: pousser('⚠ '), error: pousser('✖ ') };
+}
+
+function protegerBoucles(code){
+  // Injecte un garde-fou dans les corps de boucles pour détecter les boucles infinies.
+  return code.replace(/\b(for|while)\s*\(([^)]*)\)\s*\{/g, function(m){ return m + ' __g();'; });
+}
+
+function codeExtraction(noms){
+  if (!noms || !noms.length) return 'return {};';
+  return 'return {' + noms.map(function(n){
+    return n + ': (typeof ' + n + ' === "undefined" ? undefined : ' + n + ')';
+  }).join(',') + '};';
+}
+
+function traduireErreur(e){
+  const msg = (e && e.message) || String(e);
+  if (msg === 'BOUCLE_INFINIE')
+    return "🔁 Boucle infinie détectée ! Ta boucle ne s'arrête jamais — vérifie sa condition de sortie.";
+  let m = msg.match(/(\S+) is not defined/);
+  if (m) return "« " + m[1] + " » n'existe pas. As-tu bien écrit son nom ? (Attention aux majuscules et minuscules !)";
+  m = msg.match(/(\S+) is not a function/);
+  if (m) return "« " + m[1].replace(/^.*\./, '') + " » n'est pas une fonction. Vérifie son nom, et n'oublie pas les parenthèses seulement pour les vraies fonctions.";
+  if (/Assignment to constant/.test(msg))
+    return "Tu ne peux pas modifier une variable créée avec const ! Utilise let si la valeur doit changer.";
+  if (/Missing initializer in const/.test(msg))
+    return "Une constante doit recevoir sa valeur dès sa création : const nom = valeur;";
+  if (/Unexpected end of input/.test(msg))
+    return "Erreur de syntaxe : il manque quelque chose à la fin. Une accolade } ou une parenthèse ) oubliée ?";
+  if (/Invalid or unexpected token/.test(msg))
+    return "Erreur de syntaxe : caractère inattendu. Vérifie tes guillemets — chaque \" ouvert doit être refermé.";
+  m = msg.match(/Unexpected token '?([^']+)'?/);
+  if (m) return "Erreur de syntaxe près de « " + m[1] + " ». Vérifie tes parenthèses, accolades et points-virgules.";
+  if (/has already been declared/.test(msg)){
+    const d = msg.match(/'([^']+)'/);
+    return "La variable « " + (d ? d[1] : '?') + " » est déclarée deux fois ! Le mot let ne s'utilise qu'à la création.";
+  }
+  return "Erreur : " + msg;
+}
+
+function executerScenario(niv, scen, code, estAffiche){
+  const plan = scen.etang || niv.etang;
+  const sim = creerSim(plan);
+  const env = scen.env || {};
+  const api = niv.api ? niv.api(sim, env) : {};
+  let vars = {};
+  try {
+    let compteur = 0;
+    const garde = function(){ if (++compteur > 50000) throw new Error('BOUCLE_INFINIE'); };
+    const noms = GLOBAUX_BLOQUES.concat(['console','__g'], Object.keys(env), Object.keys(api));
+    const corps = '"use strict";\n' + protegerBoucles(code) + '\n' + codeExtraction(niv.extract);
+    const fn = new Function(noms.join(','), corps);
+    const vals = GLOBAUX_BLOQUES.map(function(){ return undefined; })
+      .concat([creerConsole(estAffiche), garde],
+              Object.keys(env).map(function(k){ return env[k]; }),
+              Object.keys(api).map(function(k){ return api[k]; }));
+    vars = fn.apply(null, vals) || {};
+  } catch(e){
+    return { erreur: traduireErreur(e), sim: sim, scen: scen };
+  }
+  if (niv.after){
+    const refus = niv.after(vars, sim, env);
+    if (typeof refus === 'string') return { ok: false, message: refus, sim: sim, scen: scen };
+  }
+  if (sim.mordu)
+    return { ok: false, message: "🐍 Aïe ! Un serpent attendait sur ce nénuphar et a mordu la grenouille !", sim: sim, scen: scen };
+  if (sim.horsLimites)
+    return { ok: false, message: "😱 La grenouille a sauté hors de l'étang ! Vérifie tes valeurs.", sim: sim, scen: scen };
+  if (sim.tombee)
+    return { ok: false, message: "💦 Splash ! La grenouille est tombée dans l'eau (case " + sim.frog.x + "). Elle ne peut atterrir que sur un nénuphar !", sim: sim, scen: scen };
+  const res = niv.check ? niv.check(sim, vars, env, code) : true;
+  if (res !== true) return { ok: false, message: res, sim: sim, scen: scen };
+  return { ok: true, sim: sim, scen: scen, vars: vars };
+}
+
+function executer(){
+  if (animationEnCours) return;
+  const niv = niveauCourant();
+  const code = $('#code').value;
+  journalConsole = [];
+
+  for (let i = 0; i < (niv.requis || []).length; i++){
+    if (!niv.requis[i].re.test(code)){
+      compterEchec();
+      afficherMessage('erreur', '📏 ' + echapper(niv.requis[i].msg));
+      return;
+    }
+  }
+
+  const scens = niv.scenarios || [{ env: {}, etang: niv.etang, label: null }];
+  const resultats = [];
+  for (let i = 0; i < scens.length; i++){
+    const r = executerScenario(niv, scens[i], code, i === 0);
+    resultats.push(r);
+    if (r.erreur){
+      majConsole();
+      compterEchec();
+      afficherMessage('erreur', '❌ ' + echapper(r.erreur));
+      return;
+    }
+  }
+  majConsole();
+
+  const rate = resultats.find(function(r){ return !r.ok; });
+  let verdict;
+  if (!rate){
+    verdict = { ok: true };
+  } else {
+    let m = echapper(rate.message);
+    if (scens.length > 1 && rate.scen.label)
+      m = '🧪 Situation testée : « ' + echapper(rate.scen.label) + ' »<br>' + m;
+    verdict = { ok: false, message: m };
+  }
+  finaliser(resultats[0], verdict);
+}
+
+function finaliser(resultatAffiche, verdict){
+  const niv = niveauCourant();
+  renderEtang(etangAffiche(niv));
+  animationEnCours = true;
+  $('#btn-executer').disabled = true;
+  jouerActions(resultatAffiche.sim.actions, function(){
+    animationEnCours = false;
+    $('#btn-executer').disabled = false;
+    if (verdict.ok){
+      progression.faits.add(cleNiveau());
+      const txt = niv.bravo ? niv.bravo(resultatAffiche.vars || {}) : "🎉 Bravo ! Niveau réussi !";
+      afficherSucces(txt);
+      majCompteur();
+    } else {
+      compterEchec();
+      afficherMessage('erreur', verdict.message, true);
+    }
+  });
+}
+
+function compterEchec(){
+  const cle = cleNiveau();
+  progression.echecs[cle] = (progression.echecs[cle] || 0) + 1;
+  if (progression.echecs[cle] >= 3) $('#btn-solution').classList.remove('cache');
+}
+
+// ---------- Rendu de l'étang ----------
+
+let etatEtang = { cols: 1, rows: 1, mouches: {} };
+
+function renderEtang(plan){
+  const el = $('#etang');
+  el.innerHTML = '';
+  el.style.gridTemplateColumns = 'repeat(' + plan.cols + ', 1fr)';
+  etatEtang = { cols: plan.cols, rows: plan.rows, mouches: {} };
+
+  for (let y = 0; y < plan.rows; y++){
+    for (let x = 0; x < plan.cols; x++){
+      const cell = celluleDe(plan, x, y);
+      const d = document.createElement('div');
+      d.className = 'case' + (cell ? '' : ' eau');
+      const lab = document.createElement('span');
+      lab.className = 'etiquette';
+      lab.textContent = plan.rows === 1 ? String(x) : x + ',' + y;
+      d.appendChild(lab);
+      if (cell){
+        if (cell.type === 'nenuphar'){
+          const pad = document.createElement('div');
+          pad.className = 'nenuphar-pad';
+          d.appendChild(pad);
+        }
+        const contenu = document.createElement('span');
+        contenu.className = 'contenu';
+        if (cell.type === 'rocher') contenu.textContent = '🪨';
+        else if (cell.serpent) contenu.textContent = '🐍';
+        else if (cell.mouche){ contenu.textContent = '🪰'; etatEtang.mouches[x + ',' + y] = contenu; }
+        d.appendChild(contenu);
+      }
+      el.appendChild(d);
+    }
+  }
+
+  const frog = document.createElement('div');
+  frog.id = 'grenouille';
+  frog.innerHTML = '<span class="corps">🐸</span>';
+  el.appendChild(frog);
+  placerGrenouille(plan.frog.x, plan.frog.y);
+  majTailleCellules();
+}
+
+function majTailleCellules(){
+  const el = $('#etang');
+  const taille = el.clientWidth / etatEtang.cols;
+  el.style.setProperty('--cell', taille + 'px');
+  const frog = $('#grenouille');
+  if (frog){
+    frog.style.width = (100 / etatEtang.cols) + '%';
+    frog.style.height = (100 / etatEtang.rows) + '%';
+  }
+}
+window.addEventListener('resize', majTailleCellules);
+
+function placerGrenouille(x, y){
+  const frog = $('#grenouille');
+  frog.style.left = (x * 100 / etatEtang.cols) + '%';
+  frog.style.top = (y * 100 / etatEtang.rows) + '%';
+}
+
+function bulle(texte){
+  const frog = $('#grenouille');
+  const b = document.createElement('div');
+  b.className = 'bulle';
+  b.textContent = texte;
+  frog.appendChild(b);
+  setTimeout(function(){ b.remove(); }, 1100);
+}
+
+function jouerActions(actions, fini){
+  const frog = $('#grenouille');
+  const corps = frog.querySelector('.corps');
+  let i = 0;
+  function etape(){
+    if (i >= actions.length){ setTimeout(fini, 250); return; }
+    const a = actions[i++];
+    if (a.type === 'saut'){
+      corps.classList.add('saut');
+      placerGrenouille(a.x, a.y);
+      setTimeout(function(){ corps.classList.remove('saut'); }, 460);
+      setTimeout(etape, 560);
+    } else if (a.type === 'mange'){
+      const m = etatEtang.mouches[a.x + ',' + a.y];
+      if (m) m.remove();
+      bulle('Miam ! 😋');
+      setTimeout(etape, 650);
+    } else if (a.type === 'splash'){
+      const s = document.createElement('div');
+      s.className = 'eclabousse';
+      s.textContent = '💦';
+      s.style.left = frog.style.left; s.style.top = frog.style.top;
+      s.style.width = frog.style.width; s.style.height = frog.style.height;
+      s.style.display = 'flex'; s.style.alignItems = 'center'; s.style.justifyContent = 'center';
+      $('#etang').appendChild(s);
+      corps.classList.add('coule');
+      setTimeout(etape, 900);
+    } else if (a.type === 'bonk'){
+      corps.classList.add('secoue');
+      bulle('Ouille ! 😵');
+      setTimeout(function(){ corps.classList.remove('secoue'); }, 520);
+      setTimeout(etape, 700);
+    } else if (a.type === 'serpent'){
+      bulle('Un serpent ! 🐍');
+      corps.classList.add('secoue');
+      setTimeout(function(){ corps.classList.remove('secoue'); corps.classList.add('coule'); }, 500);
+      setTimeout(etape, 1000);
+    } else if (a.type === 'attend'){
+      bulle("J'attends... 😌");
+      setTimeout(etape, 800);
+    } else {
+      etape();
+    }
+  }
+  etape();
+}
+
+// ---------- Éditeur avec coloration ----------
+
+const TOKEN_RE = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\.)*`?)|\b(let|const|var|if|else|for|while|do|switch|case|break|continue|function|return|new|class|extends|typeof|instanceof|of|in|try|catch|finally|throw|async|await)\b|\b(true|false|null|undefined|NaN)\b|\b(\d+(?:\.\d+)?)\b|([A-Za-z_$][\w$]*)(?=\s*\()/g;
+
+function echapper(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function colorer(code){
+  let out = '', dernier = 0, m;
+  TOKEN_RE.lastIndex = 0;
+  while ((m = TOKEN_RE.exec(code)) !== null){
+    out += echapper(code.slice(dernier, m.index));
+    const cls = m[1] ? 'tok-com' : m[2] ? 'tok-str' : m[3] ? 'tok-kw'
+              : m[4] ? 'tok-lit' : m[5] ? 'tok-num' : 'tok-fn';
+    out += '<span class="' + cls + '">' + echapper(m[0]) + '</span>';
+    dernier = m.index + m[0].length;
+  }
+  out += echapper(code.slice(dernier));
+  return out + '\n';
+}
+
+function majSurbrillance(){
+  $('#surbrillance').innerHTML = colorer($('#code').value);
+}
+
+// ---------- Messages ----------
+
+function afficherMessage(type, html, avecSolution){
+  const el = $('#message');
+  el.className = type;
+  el.innerHTML = html;
+  if (avecSolution && (progression.echecs[cleNiveau()] || 0) >= 3){
+    const p = document.createElement('div');
+    p.style.marginTop = '8px';
+    p.innerHTML = '😅 Trois essais déjà ? Le bouton <b>🔑 Solution</b> est disponible sous l\'éditeur.';
+    el.appendChild(p);
+  }
+}
+
+function afficherSucces(html){
+  const el = $('#message');
+  el.className = 'succes';
+  el.innerHTML = html + '<br>';
+  const btn = document.createElement('button');
+  btn.className = 'btn-suivant';
+  btn.textContent = 'Niveau suivant →';
+  btn.onclick = allerAuSuivant;
+  el.appendChild(btn);
+}
+
+function afficherSolution(){
+  const niv = niveauCourant();
+  const el = $('#message');
+  el.className = 'indice';
+  el.innerHTML = '🔑 Voici la solution — lis-la bien pour la comprendre :<pre>' + echapper(niv.solution) + '</pre>';
+  const btn = document.createElement('button');
+  btn.className = 'btn-copier';
+  btn.textContent = '📋 Recopier dans l\'éditeur';
+  btn.onclick = function(){
+    $('#code').value = niv.solution;
+    progression.brouillons[cleNiveau()] = niv.solution;
+    majSurbrillance();
+    afficherMessage('info', 'Solution copiée ! Clique sur ▶ Exécuter pour la voir en action.');
+  };
+  el.appendChild(btn);
+}
+
+function majConsole(){
+  const el = $('#console');
+  if (journalConsole.length === 0){
+    el.innerHTML = '<span class="vide">Les console.log(...) de ton code s\'affichent ici.</span>';
+  } else {
+    el.textContent = journalConsole.join('\n');
+  }
+}
+
+// ---------- Navigation ----------
+
+function chargerNiveau(){
+  const monde = MONDES[mondeIdx];
+  const niv = niveauCourant();
+  $('#fil').textContent = monde.emoji + ' Monde ' + monde.id + ' · ' + monde.nom +
+    ' — Niveau ' + (niveauIdx + 1) + ' / ' + monde.niveaux.length;
+  $('#titre-niveau').textContent = niv.titre;
+  $('#lecon').innerHTML = niv.lecon;
+  let obj = '🎯 <b>Objectif :</b> ' + niv.objectif;
+  if (niv.scenarios && niv.scenarios.length > 1)
+    obj += '<div class="test-note">🧪 Ton code sera testé dans ' + niv.scenarios.length +
+           ' situations différentes — il doit fonctionner dans toutes !</div>';
+  $('#objectif').innerHTML = obj;
+
+  const cle = cleNiveau();
+  $('#code').value = progression.brouillons[cle] !== undefined ? progression.brouillons[cle] : niv.codeInitial;
+  majSurbrillance();
+  $('#surbrillance').scrollTop = 0;
+
+  $('#btn-solution').classList.toggle('cache', (progression.echecs[cle] || 0) < 3);
+  journalConsole = [];
+  majConsole();
+  renderEtang(etangAffiche(niv));
+  afficherMessage('info', 'Lis la leçon, écris ton code, puis clique sur <b>▶ Exécuter</b>.');
+  majCompteur();
+}
+
+function allerAuSuivant(){
+  const monde = MONDES[mondeIdx];
+  if (niveauIdx + 1 < monde.niveaux.length){
+    niveauIdx++;
+    chargerNiveau();
+    return;
+  }
+  for (let m = mondeIdx + 1; m < MONDES.length; m++){
+    if (!MONDES[m].verrouille && MONDES[m].niveaux.length){
+      mondeIdx = m; niveauIdx = 0;
+      chargerNiveau();
+      return;
+    }
+  }
+  afficherMessage('succes',
+    '🏆 <b>Félicitations !</b> Tu as terminé tous les niveaux disponibles !<br>' +
+    'Les mondes 3 à 8 (boucles, fonctions, tableaux, objets, DOM, async) arrivent bientôt. 🐸✨');
+}
+
+function majCompteur(){
+  $('#compteur').textContent = progression.faits.size + ' / ' + TOTAL_NIVEAUX + ' ✓';
+}
+
+function ouvrirPanneau(){
+  const p = $('#panneau-niveaux');
+  p.innerHTML = '<h2>🗺️ Choisis ton niveau</h2>';
+  MONDES.forEach(function(monde, mi){
+    const ligne = document.createElement('div');
+    ligne.className = 'ligne-monde' + (monde.verrouille ? ' verrouille' : '');
+    const entete = document.createElement('div');
+    entete.className = 'entete';
+    entete.innerHTML = '<b>' + monde.emoji + ' Monde ' + monde.id + ' — ' + monde.nom + '</b>' +
+      '<span class="desc">' + monde.description + '</span>';
+    ligne.appendChild(entete);
+    const puces = document.createElement('div');
+    puces.className = 'puces';
+    if (monde.verrouille){
+      puces.innerHTML = '<span style="font-size:.85rem;color:#7a8b9c;">🔒 Bientôt disponible</span>';
+    } else {
+      monde.niveaux.forEach(function(niv, ni){
+        const b = document.createElement('button');
+        b.className = 'puce' +
+          (progression.faits.has(cleNiveau(mi, ni)) ? ' fait' : '') +
+          (mi === mondeIdx && ni === niveauIdx ? ' courant' : '');
+        b.textContent = progression.faits.has(cleNiveau(mi, ni)) ? '✓' : String(ni + 1);
+        b.title = niv.titre;
+        b.onclick = function(){
+          mondeIdx = mi; niveauIdx = ni;
+          fermerPanneau();
+          chargerNiveau();
+        };
+        puces.appendChild(b);
+      });
+    }
+    ligne.appendChild(puces);
+    p.appendChild(ligne);
+  });
+  const fermer = document.createElement('button');
+  fermer.className = 'fermer-panneau';
+  fermer.textContent = 'Fermer';
+  fermer.onclick = fermerPanneau;
+  p.appendChild(fermer);
+  $('#overlay').classList.remove('cache');
+}
+function fermerPanneau(){ $('#overlay').classList.add('cache'); }
+
+// ---------- Branchements ----------
+
+$('#btn-executer').addEventListener('click', executer);
+$('#btn-reset').addEventListener('click', function(){
+  const niv = niveauCourant();
+  delete progression.brouillons[cleNiveau()];
+  $('#code').value = niv.codeInitial;
+  majSurbrillance();
+  renderEtang(etangAffiche(niv));
+  afficherMessage('info', 'Code réinitialisé. À toi de jouer !');
+});
+$('#btn-indice').addEventListener('click', function(){
+  afficherMessage('indice', '💡 <b>Indice :</b> ' + echapper(niveauCourant().indice));
+});
+$('#btn-solution').addEventListener('click', afficherSolution);
+$('#btn-niveaux').addEventListener('click', ouvrirPanneau);
+$('#overlay').addEventListener('click', function(e){
+  if (e.target === this) fermerPanneau();
+});
+
+const zoneCode = $('#code');
+zoneCode.addEventListener('input', function(){
+  progression.brouillons[cleNiveau()] = zoneCode.value;
+  majSurbrillance();
+});
+zoneCode.addEventListener('scroll', function(){
+  $('#surbrillance').scrollTop = zoneCode.scrollTop;
+  $('#surbrillance').scrollLeft = zoneCode.scrollLeft;
+});
+zoneCode.addEventListener('keydown', function(e){
+  if (e.key === 'Tab'){
+    e.preventDefault();
+    const d = zoneCode.selectionStart, f = zoneCode.selectionEnd;
+    zoneCode.value = zoneCode.value.slice(0, d) + '  ' + zoneCode.value.slice(f);
+    zoneCode.selectionStart = zoneCode.selectionEnd = d + 2;
+    majSurbrillance();
+  }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){
+    e.preventDefault();
+    executer();
+  }
+});
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') fermerPanneau();
+});
+
+// C'est parti !
+chargerNiveau();
+</script>
+</body>
+</html>
