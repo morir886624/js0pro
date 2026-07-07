@@ -1,13 +1,14 @@
 import { numeroDuMonde, nomPiste } from '../levels.js';
+import TexteRiche from './TexteRiche.jsx';
 
 // `vue` : 'complete' (défaut) rend leçon + objectif ; 'lecon' rend la
 // section « Comprendre » seule ; 'objectif' rend l'objectif seul (au-dessus
 // de l'éditeur, dans un niveau enrichi où la leçon a sa propre section).
-export default function Lesson({ monde, niveau, numero, vue = 'complete' }){
+export default function Lesson({ monde, niveau, numero, vue = 'complete' }) {
   const multiScenarios = niveau.scenarios && niveau.scenarios.length > 1;
   const objectif = (
     <div className="objectif">
-      <div dangerouslySetInnerHTML={{ __html: '🎯 <b>Objectif :</b> ' + niveau.objectif }} />
+      <TexteRiche html={'🎯 <b>Objectif :</b> ' + niveau.objectif} />
       {multiScenarios && (
         <div className="test-note">
           🧪 Ton code sera testé dans {niveau.scenarios.length} situations différentes — il doit
@@ -22,10 +23,11 @@ export default function Lesson({ monde, niveau, numero, vue = 'complete' }){
   return (
     <div className="carte">
       <div className="fil">
-        {monde.mascotte.emoji} {nomPiste(monde.piste)} · Monde {numeroDuMonde(monde)} · {monde.nom} — Niveau {numero} / {monde.niveaux.length}
+        {monde.mascotte.emoji} {nomPiste(monde.piste)} · Monde {numeroDuMonde(monde)} · {monde.nom}{' '}
+        — Niveau {numero} / {monde.niveaux.length}
       </div>
       <h2 className="titre-niveau">{niveau.titre}</h2>
-      <div className="lecon" dangerouslySetInnerHTML={{ __html: niveau.lecon }} />
+      <TexteRiche className="lecon" html={niveau.lecon} />
       {vue === 'complete' && objectif}
     </div>
   );

@@ -1,7 +1,10 @@
-export default function Feedback({ feedback, onSuivant, onCopierSolution }){
+import TexteRiche from './TexteRiche.jsx';
+
+export default function Feedback({ feedback, onSuivant, onCopierSolution }) {
   return (
     <div className={'feedback ' + feedback.type}>
-      <div dangerouslySetInnerHTML={{ __html: feedback.html }} />
+      {/* feedback.html : messages du moteur (déjà échappés) + fragments statiques */}
+      <TexteRiche html={feedback.html} />
       {feedback.solution && (
         <>
           <pre>{feedback.solution}</pre>

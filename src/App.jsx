@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useState } from 'react';
+import { z } from 'zod';
 import { MONDES, TOTAL_NIVEAUX, cleNiveau, pisteTerminee } from './levels.js';
 import WorldMap from './components/WorldMap.jsx';
 import Level from './components/Level.jsx';
@@ -10,17 +11,17 @@ import Progression from './components/Progression.jsx';
 const etatInitial = {
   mondeIdx: 0,
   niveauIdx: 0,
-  faits: new Set(),        // clés des niveaux réussis
-  echecs: {},              // clé -> nombre d'essais ratés (débloque la solution à 3)
-  brouillons: {},          // clé -> code en cours d'écriture
+  faits: new Set(), // clés des niveaux réussis
+  echecs: {}, // clé -> nombre d'essais ratés (débloque la solution à 3)
+  brouillons: {}, // clé -> code en cours d'écriture
   carteOuverte: false,
   progressionOuverte: false,
-  mondesVus: new Set(),    // mondes dont l'écran de présentation a été vu
-  victoireVue: false,      // l'écran de victoire finale JS a déjà été montré
-  etoiles: {},             // clé -> meilleur score (1..3) : sans aide=3, indice=2, solution=1
-  stats: {},               // clé -> { tentatives, tempsMs, lignes, codeReussi }
-  defis: {},               // clé -> true : défi « moins de N lignes » réussi (badge ⚡)
-  exos: {}                 // clé -> { [index]: { premierCoup } } micro-exercices réussis
+  mondesVus: new Set(), // mondes dont l'écran de présentation a été vu
+  victoireVue: false, // l'écran de victoire finale JS a déjà été montré
+  etoiles: {}, // clé -> meilleur score (1..3) : sans aide=3, indice=2, solution=1
+  stats: {}, // clé -> { tentatives, tempsMs, lignes, codeReussi }
+  defis: {}, // clé -> true : défi « moins de N lignes » réussi (badge ⚡)
+  exos: {}, // clé -> { [index]: { premierCoup } } micro-exercices réussis
 };
 
 // ---------- Persistance de la progression (localStorage) ----------
@@ -38,60 +39,89 @@ const etatInitial = {
 // (exos[cle][index]), jamais des clés à plat, pour ne pas percuter faits/echecs.
 const CLE_STOCKAGE = 'js-froggy-v2';
 
-function chargerEtat(){
+// Schéma Zod de la sauvegarde persistée (forme produite par sauvegarderEtat).
+// Volontairement PERMISSIF : tous les champs sont optionnels (une sauvegarde
+// plus ancienne n'a pas etoiles/stats/defis/exos) et les sous-objets riches
+// (stats, exos) ne sont validés qu'en surface — « objet de clés vers objets »,
+// sans contraindre leur contenu. Le but est de rejeter une sauvegarde
+// corrompue ou d'une forme inattendue, jamais d'effacer une partie légitime.
+const objetQuelconque = z.record(z.string(), z.unknown());
+const enregistrement = valeur => z.record(z.string(), valeur).optional();
+export const SchemaSauvegarde = z.object({
+  mondeIdx: z.number().int().optional(),
+  niveauIdx: z.number().int().optional(),
+  faits: z.array(z.string()).optional(),
+  echecs: enregistrement(z.number()),
+  brouillons: enregistrement(z.string()),
+  mondesVus: z.array(z.number()).optional(),
+  victoireVue: z.boolean().optional(),
+  etoiles: enregistrement(z.number()),
+  stats: enregistrement(objetQuelconque),
+  defis: enregistrement(z.boolean()),
+  exos: enregistrement(z.record(z.string(), objetQuelconque)),
+});
+
+function chargerEtat() {
   try {
     const brut = localStorage.getItem(CLE_STOCKAGE);
     if (!brut) return etatInitial;
-    const s = JSON.parse(brut);
+    const valide = SchemaSauvegarde.safeParse(JSON.parse(brut));
+    // Sauvegarde corrompue ou d'une forme inattendue : on repart proprement.
+    if (!valide.success) return etatInitial;
+    const s = valide.data;
     const mondeIdx = Number.isInteger(s.mondeIdx) && MONDES[s.mondeIdx] ? s.mondeIdx : 0;
-    const niveauIdx = Number.isInteger(s.niveauIdx) && MONDES[mondeIdx].niveaux[s.niveauIdx]
-      ? s.niveauIdx : 0;
+    const niveauIdx =
+      Number.isInteger(s.niveauIdx) && MONDES[mondeIdx].niveaux[s.niveauIdx] ? s.niveauIdx : 0;
     return {
       ...etatInitial,
       mondeIdx,
       niveauIdx,
-      faits: new Set(Array.isArray(s.faits) ? s.faits : []),
-      echecs: s.echecs && typeof s.echecs === 'object' ? s.echecs : {},
-      brouillons: s.brouillons && typeof s.brouillons === 'object' ? s.brouillons : {},
-      mondesVus: new Set((Array.isArray(s.mondesVus) ? s.mondesVus : [])
-        .map(id => MONDES.findIndex(m => m.id === id))
-        .filter(idx => idx >= 0)),
+      faits: new Set(s.faits ?? []),
+      echecs: s.echecs ?? {},
+      brouillons: s.brouillons ?? {},
+      mondesVus: new Set(
+        (s.mondesVus ?? []).map(id => MONDES.findIndex(m => m.id === id)).filter(idx => idx >= 0),
+      ),
       victoireVue: s.victoireVue === true,
-      etoiles: s.etoiles && typeof s.etoiles === 'object' ? s.etoiles : {},
-      stats: s.stats && typeof s.stats === 'object' ? s.stats : {},
-      defis: s.defis && typeof s.defis === 'object' ? s.defis : {},
-      exos: s.exos && typeof s.exos === 'object' ? s.exos : {}
+      etoiles: s.etoiles ?? {},
+      stats: s.stats ?? {},
+      defis: s.defis ?? {},
+      exos: s.exos ?? {},
     };
   } catch {
-    // JSON corrompu ou stockage inaccessible : on repart de zéro.
+    // JSON illisible ou stockage inaccessible : on repart de zéro.
     return etatInitial;
   }
 }
 
-function sauvegarderEtat(etat){
+function sauvegarderEtat(etat) {
   try {
-    localStorage.setItem(CLE_STOCKAGE, JSON.stringify({
-      mondeIdx: etat.mondeIdx,
-      niveauIdx: etat.niveauIdx,
-      faits: [...etat.faits],
-      echecs: etat.echecs,
-      brouillons: etat.brouillons,
-      mondesVus: [...etat.mondesVus].map(idx => MONDES[idx] && MONDES[idx].id)
-        .filter(id => id !== undefined),
-      victoireVue: etat.victoireVue,
-      etoiles: etat.etoiles,
-      stats: etat.stats,
-      defis: etat.defis,
-      exos: etat.exos
-    }));
+    localStorage.setItem(
+      CLE_STOCKAGE,
+      JSON.stringify({
+        mondeIdx: etat.mondeIdx,
+        niveauIdx: etat.niveauIdx,
+        faits: [...etat.faits],
+        echecs: etat.echecs,
+        brouillons: etat.brouillons,
+        mondesVus: [...etat.mondesVus]
+          .map(idx => MONDES[idx] && MONDES[idx].id)
+          .filter(id => id !== undefined),
+        victoireVue: etat.victoireVue,
+        etoiles: etat.etoiles,
+        stats: etat.stats,
+        defis: etat.defis,
+        exos: etat.exos,
+      }),
+    );
   } catch {
     // Stockage indisponible (navigation privée, quota) : le jeu reste
     // jouable, la progression vivra le temps de la session.
   }
 }
 
-function reducer(etat, action){
-  switch (action.type){
+function reducer(etat, action) {
+  switch (action.type) {
     case 'OUVRIR_CARTE':
       return { ...etat, carteOuverte: true };
     case 'FERMER_CARTE':
@@ -101,42 +131,69 @@ function reducer(etat, action){
     case 'FERMER_PROGRESSION':
       return { ...etat, progressionOuverte: false };
     case 'CHOISIR':
-      return { ...etat, mondeIdx: action.mondeIdx, niveauIdx: action.niveauIdx,
-               carteOuverte: false, progressionOuverte: false };
+      return {
+        ...etat,
+        mondeIdx: action.mondeIdx,
+        niveauIdx: action.niveauIdx,
+        carteOuverte: false,
+        progressionOuverte: false,
+      };
     case 'REUSSI': {
       const cle = cleNiveau(etat.mondeIdx, etat.niveauIdx);
       const faits = new Set(etat.faits);
       faits.add(cle);
       // Étoiles : on garde toujours le MEILLEUR score obtenu.
-      const etoiles = { ...etat.etoiles,
-        [cle]: Math.max(etat.etoiles[cle] || 0, action.etoiles || 1) };
+      const etoiles = {
+        ...etat.etoiles,
+        [cle]: Math.max(etat.etoiles[cle] || 0, action.etoiles || 1),
+      };
       // Stats : tentatives cumulées, temps de la 1re réussite (jamais écrasé),
       // lignes et code de la dernière solution retenue.
-      const st = etat.stats[cle] || { tentatives: 0, tempsMs: null, lignes: null, codeReussi: null };
-      const stats = { ...etat.stats, [cle]: {
-        tentatives: st.tentatives + 1,
-        tempsMs: st.tempsMs == null && action.tempsMs != null ? action.tempsMs : st.tempsMs,
-        lignes: action.lignes != null ? action.lignes : st.lignes,
-        codeReussi: action.code != null ? action.code : st.codeReussi
-      } };
+      const st = etat.stats[cle] || {
+        tentatives: 0,
+        tempsMs: null,
+        lignes: null,
+        codeReussi: null,
+      };
+      const stats = {
+        ...etat.stats,
+        [cle]: {
+          tentatives: st.tentatives + 1,
+          tempsMs: st.tempsMs == null && action.tempsMs != null ? action.tempsMs : st.tempsMs,
+          lignes: action.lignes != null ? action.lignes : st.lignes,
+          codeReussi: action.code != null ? action.code : st.codeReussi,
+        },
+      };
       // Défi ⚡ : conservé une fois obtenu.
       const defis = action.defi ? { ...etat.defis, [cle]: true } : etat.defis;
       return { ...etat, faits, etoiles, stats, defis };
     }
     case 'ECHEC': {
       const cle = cleNiveau(etat.mondeIdx, etat.niveauIdx);
-      const st = etat.stats[cle] || { tentatives: 0, tempsMs: null, lignes: null, codeReussi: null };
-      return { ...etat,
+      const st = etat.stats[cle] || {
+        tentatives: 0,
+        tempsMs: null,
+        lignes: null,
+        codeReussi: null,
+      };
+      return {
+        ...etat,
         echecs: { ...etat.echecs, [cle]: (etat.echecs[cle] || 0) + 1 },
-        stats: { ...etat.stats, [cle]: { ...st, tentatives: st.tentatives + 1 } } };
+        stats: { ...etat.stats, [cle]: { ...st, tentatives: st.tentatives + 1 } },
+      };
     }
     case 'EXO_REUSSI': {
       // Un micro-exercice réussi. On mémorise s'il a été réussi du premier
       // coup (pour de futurs bonus), sans jamais rétrograder un exo déjà fait.
       const courant = etat.exos[action.cle] || {};
       if (courant[action.index]) return etat;
-      return { ...etat, exos: { ...etat.exos,
-        [action.cle]: { ...courant, [action.index]: { premierCoup: !!action.premierCoup } } } };
+      return {
+        ...etat,
+        exos: {
+          ...etat.exos,
+          [action.cle]: { ...courant, [action.index]: { premierCoup: !!action.premierCoup } },
+        },
+      };
     }
     case 'BROUILLON':
       return { ...etat, brouillons: { ...etat.brouillons, [action.cle]: action.code } };
@@ -163,41 +220,59 @@ function reducer(etat, action){
 // index.html applique la même logique avant le premier rendu (anti-flash).
 const CLE_THEME = 'js-froggy-theme';
 
-function themeInitial(){
+function themeInitial() {
   try {
     const t = localStorage.getItem(CLE_THEME);
     if (t === 'sombre' || t === 'clair') return t;
-  } catch { /* stockage indisponible */ }
+  } catch {
+    /* stockage indisponible */
+  }
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair';
 }
 
 // Efface la sauvegarde et repart de zéro. Le rechargement de la page
 // garantit un état entièrement frais (éditeur, animation, écran d'intro).
-function reinitialiserProgression(){
-  if (!window.confirm('Tout recommencer à zéro ?\nTa progression, tes brouillons et tes niveaux réussis seront effacés.'))
+function reinitialiserProgression() {
+  if (
+    !window.confirm(
+      'Tout recommencer à zéro ?\nTa progression, tes brouillons et tes niveaux réussis seront effacés.',
+    )
+  )
     return;
-  try { localStorage.removeItem(CLE_STOCKAGE); } catch { /* stockage indisponible */ }
+  try {
+    localStorage.removeItem(CLE_STOCKAGE);
+  } catch {
+    /* stockage indisponible */
+  }
   window.location.reload();
 }
 
-export default function App(){
+export default function App() {
   const [etat, dispatch] = useReducer(reducer, undefined, chargerEtat);
   const [theme, setTheme] = useState(themeInitial);
   const cle = cleNiveau(etat.mondeIdx, etat.niveauIdx);
   const victoireJs = pisteTerminee('js', etat.faits) && !etat.victoireVue;
 
-  useEffect(() => { sauvegarderEtat(etat); }, [etat]);
+  useEffect(() => {
+    sauvegarderEtat(etat);
+  }, [etat]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem(CLE_THEME, theme); } catch { /* stockage indisponible */ }
+    try {
+      localStorage.setItem(CLE_THEME, theme);
+    } catch {
+      /* stockage indisponible */
+    }
   }, [theme]);
 
   return (
     <div className="app">
       <header className="app-header">
         <div className="marque">
-          <span className="logo" aria-hidden="true">JS</span>
+          <span className="logo" aria-hidden="true">
+            JS
+          </span>
           <div>
             <h1>js0pro</h1>
             <span className="sous-titre">Apprends JavaScript par la pratique</span>
@@ -263,10 +338,7 @@ export default function App(){
       )}
 
       {!etat.carteOuverte && !victoireJs && !etat.mondesVus.has(etat.mondeIdx) && (
-        <IntroMonde
-          monde={MONDES[etat.mondeIdx]}
-          onFermer={() => dispatch({ type: 'VU_MONDE' })}
-        />
+        <IntroMonde monde={MONDES[etat.mondeIdx]} onFermer={() => dispatch({ type: 'VU_MONDE' })} />
       )}
 
       {!etat.carteOuverte && victoireJs && (

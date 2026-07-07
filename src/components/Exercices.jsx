@@ -1,51 +1,60 @@
 import { useMemo, useState } from 'react';
 import { executerExtrait } from '../engine.js';
+import TexteRiche from './TexteRiche.jsx';
 
 // Étiquette et icône par type d'exercice (habillage pédagogique).
 const GENRE = {
   completer: { emoji: '✏️', nom: 'Complète le trou' },
-  bug:       { emoji: '🐛', nom: 'Repère le bug' },
-  ecrire:    { emoji: '⌨️', nom: 'Écris toi-même' },
-  predire:   { emoji: '🔮', nom: 'Prédis le résultat' }
+  bug: { emoji: '🐛', nom: 'Repère le bug' },
+  ecrire: { emoji: '⌨️', nom: 'Écris toi-même' },
+  predire: { emoji: '🔮', nom: 'Prédis le résultat' },
 };
 
 // Section « 🎯 S'entraîner » : 3 à 5 micro-exercices avant le puzzle,
 // vérifiés par le moteur (executerExtrait) pour les exos de code, ou par
 // simple comparaison pour les QCM (« Prédis »). Un exercice réussi du
 // premier coup, sans indice, compte comme « premier coup » (bonus futur).
-export default function Exercices({ exos, exosFaits, cle, dispatch, onPuzzle, puzzleDebloque }){
+export default function Exercices({ exos, exosFaits, cle, dispatch, onPuzzle, puzzleDebloque }) {
   const total = exos.length;
   const nbFaits = useMemo(
     () => exos.reduce((n, _, i) => n + (exosFaits[i] ? 1 : 0), 0),
-    [exos, exosFaits]
+    [exos, exosFaits],
   );
   const premierNonFait = exos.findIndex((_, i) => !exosFaits[i]);
   const [pos, setPos] = useState(premierNonFait < 0 ? 0 : premierNonFait);
 
   // États transitoires de la session (repartent à zéro à chaque niveau).
-  const [codes, setCodes] = useState({});           // index -> code saisi
-  const [retours, setRetours] = useState({});       // index -> { type, msg }
+  const [codes, setCodes] = useState({}); // index -> code saisi
+  const [retours, setRetours] = useState({}); // index -> { type, msg }
   const [souilles, setSouilles] = useState(() => new Set()); // erreur ou indice = plus de « premier coup »
 
   const exo = exos[pos];
   const genre = GENRE[exo.type] || GENRE.completer;
   const retour = retours[pos];
   const reussi = !!exosFaits[pos];
-  const code = codes[pos] !== undefined ? codes[pos] : (exo.codeInitial || '');
+  const code = codes[pos] !== undefined ? codes[pos] : exo.codeInitial || '';
 
-  function setRetour(i, r){ setRetours(m => ({ ...m, [i]: r })); }
-  function salir(i){ setSouilles(s => { const n = new Set(s); n.add(i); return n; }); }
-
-  function reussir(i, msg){
-    const premierCoup = !souilles.has(i) && !exosFaits[i];
-    dispatch({ type: 'EXO_REUSSI', cle, index: i, premierCoup });
-    setRetour(i, { type: 'succes', msg: msg || 'Bravo, c\'est exact ! 🎉' });
+  function setRetour(i, r) {
+    setRetours(m => ({ ...m, [i]: r }));
+  }
+  function salir(i) {
+    setSouilles(s => {
+      const n = new Set(s);
+      n.add(i);
+      return n;
+    });
   }
 
-  async function verifierCode(){
+  function reussir(i, msg) {
+    const premierCoup = !souilles.has(i) && !exosFaits[i];
+    dispatch({ type: 'EXO_REUSSI', cle, index: i, premierCoup });
+    setRetour(i, { type: 'succes', msg: msg || "Bravo, c'est exact ! 🎉" });
+  }
+
+  async function verifierCode() {
     if (reussi) return;
     const res = await executerExtrait(code, exo.extract, exo.env || {});
-    if (res.erreur){
+    if (res.erreur) {
       salir(pos);
       setRetour(pos, { type: 'erreur', msg: res.erreur });
       return;
@@ -54,19 +63,28 @@ export default function Exercices({ exos, exosFaits, cle, dispatch, onPuzzle, pu
     // une récursion sans cas de base déborde la pile ICI, hors du sandbox.
     // On protège donc l'appel pour ne pas casser l'interface.
     let verdict;
-    try { verdict = exo.verifie(res.vars, code); }
-    catch { verdict = "Ton code a planté à l'exécution (récursion infinie ?). Vérifie ton cas d'arrêt."; }
+    try {
+      verdict = exo.verifie(res.vars, code);
+    } catch {
+      verdict = "Ton code a planté à l'exécution (récursion infinie ?). Vérifie ton cas d'arrêt.";
+    }
     if (verdict === true) reussir(pos);
-    else { salir(pos); setRetour(pos, { type: 'erreur', msg: verdict }); }
+    else {
+      salir(pos);
+      setRetour(pos, { type: 'erreur', msg: verdict });
+    }
   }
 
-  function repondreQcm(choix){
+  function repondreQcm(choix) {
     if (reussi) return;
     if (choix === exo.bonne) reussir(pos, exo.explication);
-    else { salir(pos); setRetour(pos, { type: 'erreur', msg: 'Pas tout à fait… relis l\'énoncé et réessaie ! 💪' }); }
+    else {
+      salir(pos);
+      setRetour(pos, { type: 'erreur', msg: "Pas tout à fait… relis l'énoncé et réessaie ! 💪" });
+    }
   }
 
-  function montrerIndice(){
+  function montrerIndice() {
     salir(pos);
     setRetour(pos, { type: 'indice', msg: '💡 ' + exo.indice });
   }
@@ -78,7 +96,9 @@ export default function Exercices({ exos, exosFaits, cle, dispatch, onPuzzle, pu
     <div className="carte section-carte">
       <div className="exos-entete">
         <h2 className="titre-niveau">🎯 Entraînement</h2>
-        <span className="exos-compteur">{nbFaits} / {total} réussis</span>
+        <span className="exos-compteur">
+          {nbFaits} / {total} réussis
+        </span>
       </div>
       <div className="exos-jauge" aria-hidden="true">
         <span style={{ width: `${(nbFaits / total) * 100}%` }} />
@@ -98,8 +118,10 @@ export default function Exercices({ exos, exosFaits, cle, dispatch, onPuzzle, pu
       </div>
 
       <div className="exo-carte">
-        <div className="exo-genre">{genre.emoji} {genre.nom}</div>
-        <div className="exo-enonce" dangerouslySetInnerHTML={{ __html: exo.enonce }} />
+        <div className="exo-genre">
+          {genre.emoji} {genre.nom}
+        </div>
+        <TexteRiche className="exo-enonce" html={exo.enonce} />
 
         {exo.type === 'predire' ? (
           <div className="exo-options">
@@ -109,8 +131,9 @@ export default function Exercices({ exos, exosFaits, cle, dispatch, onPuzzle, pu
                 className={'exo-option' + (reussi && i === exo.bonne ? ' bonne' : '')}
                 disabled={reussi}
                 onClick={() => repondreQcm(i)}
-                dangerouslySetInnerHTML={{ __html: opt }}
-              />
+              >
+                {opt}
+              </button>
             ))}
           </div>
         ) : (
@@ -123,21 +146,28 @@ export default function Exercices({ exos, exosFaits, cle, dispatch, onPuzzle, pu
               autoCapitalize="off"
               disabled={reussi}
               onChange={e => setCodes(m => ({ ...m, [pos]: e.target.value }))}
-              onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); verifierCode(); } }}
+              onKeyDown={e => {
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                  e.preventDefault();
+                  verifierCode();
+                }
+              }}
               aria-label="Ton code pour cet exercice"
             />
             {!reussi && (
               <div className="exo-actions">
-                <button className="btn btn-executer" onClick={verifierCode}>✔ Vérifier</button>
-                <button className="btn btn-sec" onClick={montrerIndice}>💡 Indice</button>
+                <button className="btn btn-executer" onClick={verifierCode}>
+                  ✔ Vérifier
+                </button>
+                <button className="btn btn-sec" onClick={montrerIndice}>
+                  💡 Indice
+                </button>
               </div>
             )}
           </>
         )}
 
-        {retour && (
-          <div className={'exo-retour exo-' + retour.type}>{retour.msg}</div>
-        )}
+        {retour && <div className={'exo-retour exo-' + retour.type}>{retour.msg}</div>}
       </div>
 
       <div className="exos-pied">
@@ -149,7 +179,11 @@ export default function Exercices({ exos, exosFaits, cle, dispatch, onPuzzle, pu
             Suivant →
           </button>
         ) : (
-          <button className="btn btn-executer" disabled={!tousReussis && !puzzleDebloque} onClick={onPuzzle}>
+          <button
+            className="btn btn-executer"
+            disabled={!tousReussis && !puzzleDebloque}
+            onClick={onPuzzle}
+          >
             🏆 Passer au puzzle
           </button>
         )}
@@ -158,9 +192,15 @@ export default function Exercices({ exos, exosFaits, cle, dispatch, onPuzzle, pu
       {tousReussis && (
         <div className="exos-fini">
           🎉 Entraînement terminé ! Le puzzle est débloqué — à toi de jouer.
-          {badgeGagne
-            ? <div className="exos-badge">🎯 Sans-faute : badge « entraînement parfait » décroché !</div>
-            : <div className="exos-badge exos-badge-rate">Astuce : réussis chaque exo <b>du premier coup</b> pour décrocher le badge 🎯.</div>}
+          {badgeGagne ? (
+            <div className="exos-badge">
+              🎯 Sans-faute : badge « entraînement parfait » décroché !
+            </div>
+          ) : (
+            <div className="exos-badge exos-badge-rate">
+              Astuce : réussis chaque exo <b>du premier coup</b> pour décrocher le badge 🎯.
+            </div>
+          )}
         </div>
       )}
     </div>
