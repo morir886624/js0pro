@@ -56,5 +56,16 @@ export default [
     },
   },
 
+  // Service worker PWA : tourne dans un contexte worker (self, caches,
+  // fetch, Response, clients…), pas dans la page ni sous Node.
+  {
+    files: ['public/sw.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'script',
+      globals: { ...globals.serviceworker },
+    },
+  },
+
   prettier,
 ];

@@ -1,0 +1,26 @@
+{
+  "name": "js0pro — Apprends JavaScript par la pratique",
+  "short_name": "js0pro",
+  "description": "Jeu éducatif pour apprendre JavaScript et l'algorithmique en écrivant du vrai code.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
