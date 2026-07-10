@@ -12,7 +12,8 @@ import { forwardRef } from 'react';
 //   - messages du moteur : executerNiveau enveloppe déjà tout dans echapper()
 //     (voir engine.js) — c'est ce texte qui arrive via feedback.html ;
 //   - bravo(v) : les valeurs du joueur passent par echapper() (voir levels) ;
-//   - coloration syntaxique : colorer() échappe chaque fragment (CodeEditor).
+//   - coloration syntaxique de l'éditeur : gérée par CodeMirror (EditeurCM),
+//     qui ne passe pas par ce composant.
 // Ne JAMAIS passer à `html` une chaîne contenant du texte joueur brut. Pour du
 // texte simple, ne pas utiliser ce composant : un enfant React ({valeur}) est
 // échappé automatiquement.

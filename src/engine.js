@@ -202,6 +202,20 @@ export function compterLignes(code) {
     .filter(l => l && !l.startsWith('//')).length;
 }
 
+// Retrouve la ligne du code JOUEUR où une erreur d'exécution a éclaté,
+// à partir de la pile. Le code tourne dans une fonction anonyme :
+// new Function ajoute 2 lignes d'en-tête, notre enveloppe ("use strict"
+// + IIFE async) 2 de plus — d'où le décalage de 4. Prudent : renvoie
+// null si la pile n'a pas la forme attendue (erreur de syntaxe, autre
+// moteur JS…) ou si la ligne calculée tombe hors du code du joueur.
+const DECALAGE_SANDBOX = 4;
+export function ligneErreur(e, code) {
+  const m = /(?:<anonymous>|> Function):(\d+):\d+/.exec((e && e.stack) || '');
+  if (!m) return null;
+  const ligne = Number(m[1]) - DECALAGE_SANDBOX;
+  return ligne >= 1 && ligne <= String(code).split('\n').length ? ligne : null;
+}
+
 export function traduireErreur(e) {
   const msg = (e && e.message) || String(e);
   if (msg === 'BOUCLE_INFINIE')
@@ -288,7 +302,7 @@ async function lancerSandbox(code, extract, env = {}, api = {}, logs = null) {
       clearTimeout(minuteur);
     }
   } catch (e) {
-    return { erreur: traduireErreur(e) };
+    return { erreur: traduireErreur(e), ligne: ligneErreur(e, code) };
   }
 }
 
@@ -306,7 +320,7 @@ export async function executerScenario(niv, scen, code, logs, theme = THEME_DEFA
   const env = scen.env || {};
   const api = niv.api ? niv.api(sim, env) : {};
   const res = await lancerSandbox(code, niv.extract, env, api, logs);
-  if (res.erreur) return { erreur: res.erreur, sim, scen };
+  if (res.erreur) return { erreur: res.erreur, ligne: res.ligne, sim, scen };
   const vars = res.vars;
   if (niv.after) {
     const refus = niv.after(vars, sim, env);
@@ -335,8 +349,18 @@ export async function executerNiveau(niv, code, theme = THEME_DEFAUT) {
   for (let i = 0; i < scens.length; i++) {
     const r = await executerScenario(niv, scens[i], code, i === 0 ? logs : null, theme);
     resultats.push(r);
-    if (r.erreur)
-      return { statut: 'erreur', message: '❌ ' + echapper(r.erreur), logs, actions: [] };
+    if (r.erreur) {
+      // La ligne fautive (quand la pile permet de la retrouver) est
+      // affichée dans le message ET renvoyée à part : l'éditeur la surligne.
+      const ou = r.ligne ? `<b>Ligne ${r.ligne}</b> — ` : '';
+      return {
+        statut: 'erreur',
+        message: '❌ ' + ou + echapper(r.erreur),
+        ligne: r.ligne || null,
+        logs,
+        actions: [],
+      };
+    }
   }
   const rate = resultats.find(r => !r.ok);
   if (rate) {

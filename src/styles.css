@@ -56,6 +56,7 @@
   --code-titre: #6b7a8d;
   --code-caret: #059669;
   --code-selection: rgba(52, 153, 255, 0.2);
+  --code-ligne-active: rgba(16, 24, 40, 0.035);
   --code-console: #0a7d3f;
   --code-console-vide: #94a3b8;
   --code-ctrl-texte: #475467;
@@ -131,6 +132,7 @@ html[data-theme='sombre'] {
   --code-titre: #8296ad;
   --code-caret: #34d399;
   --code-selection: rgba(52, 153, 255, 0.28);
+  --code-ligne-active: rgba(255, 255, 255, 0.04);
   --code-console: #8fd6a5;
   --code-console-vide: #44597a;
   --code-ctrl-texte: #9fb2c8;
@@ -385,6 +387,75 @@ body {
   position: sticky;
   top: 88px;
 }
+
+/* ------- Puzzle en trois zones (leçon | éditeur | étang + console) -------
+   Les proportions viennent du style inline posé par TroisZones ; les
+   poignées entre zones sont focusables (role=separator + flèches). */
+.puzzle-zones {
+  max-width: 1680px;
+  gap: 0;
+}
+.zone {
+  min-width: 0;
+}
+.poignee-zone {
+  align-self: stretch;
+  width: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+  border-radius: 8px;
+}
+.poignee-trait {
+  width: 4px;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--border-forte);
+  transition:
+    background 0.15s,
+    height 0.15s;
+}
+.poignee-zone:hover .poignee-trait,
+.poignee-zone:focus-visible .poignee-trait {
+  background: var(--accent);
+  height: 72px;
+}
+.poignee-zone:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+.zone-editeur .carte-editeur {
+  margin-top: 0;
+}
+.carte-editeur .astuce-clavier {
+  margin: 10px 12px 12px;
+}
+.console-etang {
+  margin-top: 14px;
+  border: 1px solid var(--code-bord);
+  border-radius: var(--rayon-s);
+}
+
+/* Écran étroit : les trois zones s'empilent, l'étang d'abord
+   (le style inline de la grille est neutralisé). */
+@media (max-width: 1100px) {
+  .puzzle-zones {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 22px;
+  }
+  .poignee-zone {
+    display: none;
+  }
+  .zone-etang {
+    order: -1;
+  }
+  .colonne-etang {
+    position: static;
+  }
+}
+
 .astuce-clavier {
   text-align: center;
   color: var(--encre-3);
@@ -434,72 +505,106 @@ kbd {
   display: flex;
   background: var(--code-bg);
 }
-.gutter {
-  padding: 14px 0;
-  width: 46px;
-  flex: none;
-  text-align: right;
-  overflow: hidden;
-  font: 13px/1.7 var(--police-code);
-  color: var(--code-gutter);
-  background: var(--code-bg);
-  border-right: 1px solid var(--code-bord);
-  user-select: none;
-}
-.gutter div {
-  padding-right: 12px;
-}
-.editeur-zone {
-  position: relative;
+.editeur-cm {
   flex: 1;
   min-width: 0;
 }
-.surbrillance,
-.saisie-code {
-  margin: 0;
-  padding: 14px 16px;
-  width: 100%;
-  height: 250px;
-  font: 13px/1.7 var(--police-code);
-  white-space: pre;
-  overflow: auto;
-  tab-size: 2;
-  border: none;
-}
-.surbrillance {
+
+/* ------- CodeMirror 6 : thème branché sur le design system.
+   Toutes les couleurs viennent des variables --code-* / --tok-* :
+   l'éditeur suit donc le thème clair / sombre sans autre réglage. ------- */
+.cm-editor {
+  height: 100%;
+  min-height: 250px;
+  background: var(--code-bg);
   color: var(--code-texte);
-  pointer-events: none;
+  font: 13px/1.7 var(--police-code);
 }
-.saisie-code {
-  position: absolute;
-  inset: 0;
-  background: transparent;
-  color: transparent;
-  caret-color: var(--code-caret);
-  resize: none;
+.cm-editor.cm-focused {
   outline: none;
 }
-.saisie-code::selection {
-  background: var(--code-selection);
+.cm-editor .cm-scroller {
+  font: inherit;
+  line-height: inherit;
 }
-.tok-com {
+.cm-editor .cm-content {
+  padding: 12px 0;
+  caret-color: var(--code-caret);
+}
+.cm-editor .cm-line {
+  padding: 0 16px;
+}
+.cm-editor .cm-cursor {
+  border-left: 2px solid var(--code-caret);
+}
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused .cm-selectionBackground,
+.cm-editor .cm-content ::selection {
+  background: var(--code-selection) !important;
+}
+.cm-editor .cm-gutters {
+  background: var(--code-bg);
+  color: var(--code-gutter);
+  border-right: 1px solid var(--code-bord);
+  min-width: 40px;
+  user-select: none;
+}
+.cm-editor .cm-lineNumbers .cm-gutterElement {
+  padding: 0 10px 0 8px;
+}
+.cm-editor .cm-activeLine {
+  background: var(--code-ligne-active);
+}
+.cm-editor .cm-activeLineGutter {
+  background: var(--code-ligne-active);
+  color: var(--code-titre);
+}
+.cm-editor .cm-matchingBracket {
+  background: var(--code-selection);
+  outline: 1px solid var(--code-caret);
+  border-radius: 2px;
+}
+.cm-editor .cm-nonmatchingBracket {
+  color: var(--rouge);
+}
+.cm-editor .cm-ligne-erreur {
+  background: var(--rouge-doux);
+  box-shadow: inset 3px 0 0 var(--rouge);
+}
+
+/* Coloration syntaxique (classes du classHighlighter de @lezer/highlight) */
+.tok-comment {
   color: var(--tok-com);
   font-style: italic;
 }
-.tok-str {
+.tok-string,
+.tok-string2 {
   color: var(--tok-str);
 }
-.tok-kw {
+.tok-keyword {
   color: var(--tok-kw);
 }
-.tok-lit {
+.tok-bool,
+.tok-atom,
+.tok-literal,
+.tok-null {
   color: var(--tok-lit);
 }
-.tok-num {
+.tok-number {
   color: var(--tok-num);
 }
-.tok-fn {
+.tok-propertyName,
+.tok-className,
+.tok-typeName,
+.tok-variableName2 {
   color: var(--tok-fn);
+}
+.tok-definition {
+  color: var(--code-texte);
+}
+.tok-operator,
+.tok-punctuation {
+  color: var(--code-texte);
 }
 .controls {
   display: flex;
@@ -1269,10 +1374,6 @@ kbd {
   .niveau {
     grid-template-columns: minmax(0, 1fr);
   }
-  .colonne-etang {
-    position: static;
-    order: -1;
-  }
   .progression-barre {
     width: 100px;
   }
@@ -1326,13 +1427,8 @@ kbd {
     width: 72px;
   }
 
-  .gutter {
-    width: 38px;
-  }
-  .surbrillance,
-  .saisie-code {
-    height: 220px;
-    padding: 12px;
+  .cm-editor {
+    min-height: 220px;
   }
   .controls {
     padding: 10px 12px;
@@ -1378,12 +1474,9 @@ kbd {
 }
 
 /* Écran tactile : police du code >= 16px, sinon iOS zoome au focus
-   du textarea. Gutter, surbrillance et saisie doivent rester
-   exactement à la même taille pour que les calques s'alignent. */
+   de la zone d'édition. */
 @media (pointer: coarse) {
-  .gutter,
-  .surbrillance,
-  .saisie-code {
+  .cm-editor {
     font-size: 16px;
   }
 }
@@ -1604,22 +1697,28 @@ kbd {
   color: var(--code-inline-texte);
 }
 .exo-editeur {
-  width: 100%;
-  min-height: 64px;
-  padding: 12px 14px;
-  box-sizing: border-box;
-  resize: vertical;
-  font: 14px/1.6 var(--police-code);
-  color: var(--code-texte);
-  background: var(--code-bg);
   border: 1px solid var(--code-bord);
   border-radius: var(--rayon-s);
-  caret-color: var(--code-caret);
-  outline: none;
-  tab-size: 2;
+  overflow: hidden;
+  background: var(--code-bg);
+  transition: border-color 0.15s;
 }
-.exo-editeur:focus {
+.exo-editeur:focus-within {
   border-color: var(--accent-bord);
+}
+.exo-editeur .cm-editor {
+  min-height: 64px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.exo-editeur .cm-content {
+  padding: 10px 0;
+}
+.exo-editeur .cm-line {
+  padding: 0 14px;
+}
+.exo-editeur-fige {
+  opacity: 0.75;
 }
 .exo-actions {
   display: flex;
@@ -1779,5 +1878,16 @@ kbd {
   to {
     opacity: 0;
     transform: translate(-50%, 16px);
+  }
+}
+
+/* ------- Accessibilité : animations réduites sur demande du système ------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

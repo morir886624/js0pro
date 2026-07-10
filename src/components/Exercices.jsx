@@ -1,13 +1,19 @@
 import { useMemo, useState } from 'react';
 import { executerExtrait } from '../engine.js';
 import TexteRiche from './TexteRiche.jsx';
+import EditeurCM from './EditeurCM.jsx';
 
 // Étiquette et icône par type d'exercice (habillage pédagogique).
+// `refactoriser` : un code qui marche mais mal écrit → le réorganiser sans
+// changer son comportement. `lire` : un code déjà écrit à lire en entier
+// avant d'en compléter quelques lignes — comme sur un vrai projet.
 const GENRE = {
   completer: { emoji: '✏️', nom: 'Complète le trou' },
   bug: { emoji: '🐛', nom: 'Repère le bug' },
   ecrire: { emoji: '⌨️', nom: 'Écris toi-même' },
   predire: { emoji: '🔮', nom: 'Prédis le résultat' },
+  refactoriser: { emoji: '🧹', nom: 'Refactorise' },
+  lire: { emoji: '📖', nom: 'Lis et complète' },
 };
 
 // Section « 🎯 S'entraîner » : 3 à 5 micro-exercices avant le puzzle,
@@ -138,22 +144,19 @@ export default function Exercices({ exos, exosFaits, cle, dispatch, onPuzzle, pu
           </div>
         ) : (
           <>
-            <textarea
-              className="exo-editeur"
-              value={code}
-              spellCheck={false}
-              autoComplete="off"
-              autoCapitalize="off"
-              disabled={reussi}
-              onChange={e => setCodes(m => ({ ...m, [pos]: e.target.value }))}
-              onKeyDown={e => {
-                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                  e.preventDefault();
-                  verifierCode();
-                }
-              }}
-              aria-label="Ton code pour cet exercice"
-            />
+            <div className={'exo-editeur' + (reussi ? ' exo-editeur-fige' : '')}>
+              {/* key={pos} : un éditeur neuf par exercice, l'historique
+                  d'annulation ne fuit pas d'un exercice à l'autre. */}
+              <EditeurCM
+                key={pos}
+                code={code}
+                onChange={nouveau => setCodes(m => ({ ...m, [pos]: nouveau }))}
+                onExecuter={verifierCode}
+                lectureSeule={reussi}
+                lignes={false}
+                ariaLabel="Ton code pour cet exercice"
+              />
+            </div>
             {!reussi && (
               <div className="exo-actions">
                 <button className="btn btn-executer" onClick={verifierCode}>

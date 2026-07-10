@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { celluleDe, THEME_DEFAUT } from '../engine.js';
 
-export default function Pond({ etang, run, onFin, theme = THEME_DEFAUT }){
+export default function Pond({ etang, run, onFin, theme = THEME_DEFAUT }) {
   const [frog, setFrog] = useState({ x: etang.frog.x, y: etang.frog.y });
   const [mangees, setMangees] = useState(() => new Set());
-  const [effet, setEffet] = useState('');      // '' | 'saut' | 'coule' | 'secoue'
+  const [effet, setEffet] = useState(''); // '' | 'saut' | 'coule' | 'secoue'
   const [bulle, setBulle] = useState(null);
   const [splash, setSplash] = useState(false);
   const etangRef = useRef(null);
@@ -14,7 +14,7 @@ export default function Pond({ etang, run, onFin, theme = THEME_DEFAUT }){
   // Taille des cases (pour dimensionner les emojis) recalculée au redimensionnement.
   useEffect(() => {
     const el = etangRef.current;
-    const maj = () => el.style.setProperty('--cell', (el.clientWidth / etang.cols) + 'px');
+    const maj = () => el.style.setProperty('--cell', el.clientWidth / etang.cols + 'px');
     maj();
     const ro = new ResizeObserver(maj);
     ro.observe(el);
@@ -36,9 +36,9 @@ export default function Pond({ etang, run, onFin, theme = THEME_DEFAUT }){
 
     (async () => {
       await pause(200);
-      for (const a of run.actions){
+      for (const a of run.actions) {
         if (annule) return;
-        switch (a.type){
+        switch (a.type) {
           case 'saut':
             setEffet('saut');
             setFrog({ x: a.x, y: a.y });
@@ -82,25 +82,28 @@ export default function Pond({ etang, run, onFin, theme = THEME_DEFAUT }){
             break;
         }
       }
-      if (!annule){
+      if (!annule) {
         await pause(250);
         if (!annule) onFinRef.current();
       }
     })();
 
-    return () => { annule = true; timers.forEach(clearTimeout); };
+    return () => {
+      annule = true;
+      timers.forEach(clearTimeout);
+    };
   }, [run, etang]);
 
   const posStyle = {
-    left: (frog.x * 100 / etang.cols) + '%',
-    top: (frog.y * 100 / etang.rows) + '%',
-    width: (100 / etang.cols) + '%',
-    height: (100 / etang.rows) + '%'
+    left: (frog.x * 100) / etang.cols + '%',
+    top: (frog.y * 100) / etang.rows + '%',
+    width: 100 / etang.cols + '%',
+    height: 100 / etang.rows + '%',
   };
 
   const cases = [];
-  for (let y = 0; y < etang.rows; y++){
-    for (let x = 0; x < etang.cols; x++){
+  for (let y = 0; y < etang.rows; y++) {
+    for (let x = 0; x < etang.cols; x++) {
       const cell = celluleDe(etang, x, y);
       cases.push(
         <div key={x + ',' + y} className={'case' + (cell ? '' : ' eau')}>
@@ -108,13 +111,16 @@ export default function Pond({ etang, run, onFin, theme = THEME_DEFAUT }){
           {cell && cell.type === 'nenuphar' && <div className="nenuphar-pad" />}
           {cell && (
             <span className="contenu">
-              {cell.type === 'rocher' ? theme.obstacle
-                : cell.serpent ? theme.danger
-                : cell.mouche && !mangees.has(x + ',' + y) ? theme.butin
-                : ''}
+              {cell.type === 'rocher'
+                ? theme.obstacle
+                : cell.serpent
+                  ? theme.danger
+                  : cell.mouche && !mangees.has(x + ',' + y)
+                    ? theme.butin
+                    : ''}
             </span>
           )}
-        </div>
+        </div>,
       );
     }
   }
@@ -124,14 +130,20 @@ export default function Pond({ etang, run, onFin, theme = THEME_DEFAUT }){
       className="etang"
       ref={etangRef}
       style={{ gridTemplateColumns: `repeat(${etang.cols}, 1fr)` }}
+      role="img"
+      aria-label={`Étang de jeu : ${theme.nom} est en case ${etang.rows === 1 ? frog.x : `(${frog.x},${frog.y})`}`}
     >
       {cases}
       <div className="perso" style={posStyle}>
-        <span className={'corps' + (effet ? ' ' + effet : '')}>{theme.emoji}</span>
+        <span className={'corps' + (effet ? ' ' + effet : '')} role="img" aria-label={theme.nom}>
+          {theme.emoji}
+        </span>
         {bulle && <div className="bulle">{bulle}</div>}
       </div>
       {splash && (
-        <div className="eclabousse" style={posStyle}>💦</div>
+        <div className="eclabousse" style={posStyle}>
+          💦
+        </div>
       )}
     </div>
   );

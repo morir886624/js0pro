@@ -2,7 +2,8 @@ import TexteRiche from './TexteRiche.jsx';
 
 export default function Feedback({ feedback, onSuivant, onCopierSolution }) {
   return (
-    <div className={'feedback ' + feedback.type}>
+    // aria-live : le résultat d'une exécution est annoncé aux lecteurs d'écran.
+    <div className={'feedback ' + feedback.type} role="status" aria-live="polite">
       {/* feedback.html : messages du moteur (déjà échappés) + fragments statiques */}
       <TexteRiche html={feedback.html} />
       {feedback.solution && (

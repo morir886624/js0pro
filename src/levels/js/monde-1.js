@@ -17,8 +17,11 @@ export default {
       On la crée avec le mot-clé <code>let</code> : <code>let age = 7;</code>
       Ensuite, on peut utiliser cette valeur partout grâce à son nom.
       Ici, la variable <code>position</code> dira à la grenouille sur quelle case sauter.
-      🔍 <b>Astuce debug :</b> écris <code>parle(position)</code> pour afficher la valeur d'une variable
-      dans la console du jeu (sous l'éditeur) — pratique pour vérifier ce que contient ton code.`,
+      <br><br>💼 <b>Dans une vraie appli :</b> tout ce que tu vois à l'écran vit dans des variables —
+      le score d'un jeu, le contenu d'un panier, le nom de l'utilisateur connecté. Sans variables,
+      un programme ne peut rien retenir entre deux instants.
+      <br><br>🔍 <b>Astuce debug :</b> écris <code>parle(position)</code> pour afficher la valeur d'une variable
+      dans la console du jeu (à côté de l'étang) — pratique pour vérifier ce que contient ton code.`,
       objectif: `Les cases de l'étang sont numérotées à partir de <b>0</b> (regarde les petites étiquettes).
       Donne à <code>position</code> la bonne valeur pour que la grenouille saute sur le nénuphar et attrape la mouche 🪰.`,
       decortiquer: [
@@ -90,7 +93,12 @@ sauts = 5;       // on remplace : "sauts" contient maintenant 5`,
       lecon: `📖 Quand une valeur ne doit <b>jamais changer</b>, on utilise <code>const</code> au lieu de <code>let</code> :
       <code>const vitesse = 10;</code>
       Essayer de modifier une constante provoque une erreur.
-      On peut copier la valeur d'une variable dans une autre : <code>let b = a;</code>`,
+      On peut copier la valeur d'une variable dans une autre : <code>let b = a;</code>
+      <br><br>💼 <b>Dans une vraie appli :</b> les développeurs écrivent <code>const</code> par défaut,
+      et <code>let</code> seulement quand la valeur doit vraiment changer. Une constante bien nommée
+      remplace aussi les « nombres magiques » : <code>const TVA = 0.2;</code> se comprend, un
+      <code>0.2</code> perdu au milieu de 500 lignes, non — et s'il change un jour, tu ne le modifies
+      qu'à un seul endroit.`,
       objectif: `La constante <code>cible</code> contient déjà la position du nénuphar.
       Donne sa valeur à <code>position</code> en utilisant <b>le nom de la constante</b>, pas le nombre directement !`,
       decortiquer: [
@@ -135,6 +143,29 @@ saute(distance);     // bond de 2
           verifie: v => v.nenuphars === 6 || 'nenuphars doit valoir 6.',
           indice: 'Utilise const : const nenuphars = 6;',
         },
+        {
+          type: 'refactoriser',
+          enonce: `Ce code <b>marche</b>, mais le nombre magique <code>2</code> (la taille d'un bond)
+          est répété trois fois : s'il change un jour, il faudra le corriger partout…
+          Range-le dans une constante <code>tailleBond</code> et utilise-la dans les trois calculs.
+          <b>Le comportement doit rester identique.</b>`,
+          codeInitial: 'let bondA = 3 * 2;\nlet bondB = 5 * 2;\nlet bondC = 7 * 2;',
+          solution:
+            'const tailleBond = 2;\nlet bondA = 3 * tailleBond;\nlet bondB = 5 * tailleBond;\nlet bondC = 7 * tailleBond;',
+          extract: ['tailleBond', 'bondA', 'bondB', 'bondC'],
+          verifie: (v, code) => {
+            if (v.tailleBond !== 2) return 'Il faut une constante tailleBond valant 2.';
+            if (v.bondA !== 6 || v.bondB !== 10 || v.bondC !== 14)
+              return 'Le comportement a changé ! bondA, bondB et bondC doivent rester 6, 10 et 14.';
+            if (!/const\s+tailleBond/.test(code))
+              return 'Déclare tailleBond avec const : sa valeur ne change jamais.';
+            if ((code.match(/\b2\b/g) || []).length > 1)
+              return 'Le nombre 2 ne doit plus apparaître que dans la constante : utilise tailleBond dans les calculs.';
+            return true;
+          },
+          indice:
+            'Première ligne : const tailleBond = 2; puis remplace chaque 2 des calculs par tailleBond.',
+        },
       ],
       codeInitial:
         "// Cette valeur ne changera jamais : c'est une constante.\nconst cible = 6;\n\n// Utilise la variable cible (pas le nombre directement !)\nlet position = 0;\n",
@@ -167,7 +198,11 @@ saute(distance);     // bond de 2
       lecon: `📖 JavaScript sait calculer ! Les <b>opérateurs</b> :
       <code>+</code> addition, <code>-</code> soustraction, <code>*</code> multiplication, <code>/</code> division.
       On peut ranger le résultat d'un calcul dans une variable :
-      <code>let total = 3 + 2;</code> → total vaut 5.`,
+      <code>let total = 3 + 2;</code> → total vaut 5.
+      <br><br>💼 <b>Dans une vraie appli :</b> on écrit le <b>calcul</b>, jamais le résultat.
+      <code>let total = prix * quantite;</code> reste juste quand le prix change ;
+      <code>let total = 8;</code> devient faux à la première promo. Un programme qui recalcule
+      tout seul, c'est exactement ce qui le rend plus fort qu'une feuille de papier.`,
       objectif: `La grenouille fait <b>2 bonds de 4 cases</b>.
       Calcule sa position finale avec une <b>multiplication</b> — n'écris pas 8 directement !`,
       decortiquer: [
@@ -250,7 +285,10 @@ let d = 8 / 2;   // 4  (division)`,
       lecon: `📖 On peut créer <b>plusieurs variables</b>, une par ligne.
       Pour se repérer dans un plan, on utilise deux nombres :
       <code>x</code> pour la colonne (de gauche à droite) et <code>y</code> pour la ligne (de haut en bas).
-      Les deux commencent à 0, comme les cases de l'étang.`,
+      Les deux commencent à 0, comme les cases de l'étang.
+      <br><br>💼 <b>Dans une vraie appli :</b> les coordonnées sont partout — la position d'un
+      personnage dans un jeu, d'un pixel à l'écran, d'une cellule dans un tableur, d'un point
+      sur une carte. Deux nombres bien nommés suffisent à situer n'importe quoi.`,
       objectif: `L'étang est maintenant en 2D ! Chaque case affiche ses coordonnées <code>x,y</code>.
       Règle <code>x</code> et <code>y</code> pour atterrir sur le nénuphar de la mouche 🪰.`,
       decortiquer: [
@@ -330,7 +368,11 @@ let y = 1;   // ligne   : de haut en bas, à partir de 0
       lecon: `📖 Une variable peut contenir différents <b>types</b> de valeurs :
       un <b>nombre</b> (<code>42</code>), une <b>chaîne de caractères</b> — du texte entre guillemets (<code>"salut"</code>),
       ou un <b>booléen</b> — vrai ou faux (<code>true</code> / <code>false</code>).
-      Le type détermine ce qu'on peut faire avec la valeur.`,
+      Le type détermine ce qu'on peut faire avec la valeur.
+      <br><br>💼 <b>Dans une vraie appli :</b> un champ de formulaire renvoie <b>toujours du texte</b> :
+      si l'utilisateur tape 3, tu reçois <code>"3"</code>, pas <code>3</code>. Confondre les deux
+      (<code>"3" + 1</code> donne <code>"31"</code> !) est l'une des sources de bugs les plus
+      fréquentes chez les débutants — garde toujours en tête le type de ce que tu manipules.`,
       objectif: `Trois variables à régler : <code>position</code> = la case de la mouche (un nombre),
       <code>nom</code> = un nom pour ta grenouille (un texte <b>entre guillemets</b>),
       et <code>pretASauter</code> = <code>true</code>, sinon la grenouille refuse de bouger !`,
@@ -419,7 +461,11 @@ let vide = "";        // chaîne vide, mais valide
       lecon: `📖 <code>typeof x</code> révèle le <b>type</b> d'une valeur : <code>"number"</code>, <code>"string"</code>, <code>"boolean"</code>…
       Attention au piège de l'égalité : <code>===</code> compare la valeur <b>ET</b> le type,
       alors que <code>==</code> fait des conversions surprenantes :
-      <code>"5" == 5</code> est <b>vrai</b>, mais <code>"5" === 5</code> est <b>faux</b> ! Utilise toujours <code>===</code>.`,
+      <code>"5" == 5</code> est <b>vrai</b>, mais <code>"5" === 5</code> est <b>faux</b> ! Utilise toujours <code>===</code>.
+      <br><br>💼 <b>Dans une vraie appli :</b> toute donnée qui vient de l'extérieur (saisie
+      utilisateur, fichier, réseau) est suspecte. Les pros la <b>valident</b> avant de s'en servir —
+      vérifier son type avec <code>typeof</code> est la première barrière contre les plantages.
+      C'est ce réflexe de « garde-barrière » que tu apprends ici.`,
       objectif: `On donne à la grenouille une <code>valeur</code>. Parfois c'est un vrai <b>nombre</b> (une case),
       parfois c'est du <b>texte</b> déguisé (<code>"4"</code>). Range dans <code>position</code> la case seulement si
       <code>valeur</code> est <b>vraiment un nombre</b> — sinon laisse <code>position</code> à <code>-1</code> (la grenouille reste).`,
@@ -473,6 +519,46 @@ typeof true;      // "boolean"
             'Avec ===, "5" et 5 sont différents : pareil doit valoir false.',
           indice: 'Ajoute un signe = pour obtenir === : "5" === 5 vaut false.',
         },
+        {
+          type: 'lire',
+          enonce: `Voici un <b>garde-barrière</b> : il ne laisse passer que les vrais nombres —
+          exactement ce qu'on fait sur un vrai projet avant d'utiliser une donnée extérieure.
+          Lis le programme <b>en entier</b>, puis remplace les deux <code>___</code>.`,
+          codeInitial: `// donnee arrive de l'extérieur : un nombre… ou un texte déguisé.
+let donnee = "12";
+
+// Le garde : vrai seulement si donnee est un VRAI nombre
+// (égalité stricte !)
+let valide = typeof donnee ___ "number";
+
+// Valeur finale : la donnée si elle est valide, sinon zéro
+let valeur = 0;
+if (valide) {
+  valeur = donnee;
+}
+
+// Contrôle : le type de la valeur finale (celle du dessus !)
+let controle = typeof ___;`,
+          solution: `let donnee = "12";
+let valide = typeof donnee === "number";
+let valeur = 0;
+if (valide) {
+  valeur = donnee;
+}
+let controle = typeof valeur;`,
+          extract: ['valide', 'valeur', 'controle'],
+          verifie: (v, code) => {
+            if (!/===/.test(code)) return "Le garde utilise l'égalité stricte : ===.";
+            if (v.valide !== false)
+              return '"12" est un texte, pas un nombre : valide doit valoir false.';
+            if (v.valeur !== 0) return 'La donnée est invalide : valeur doit rester à 0.';
+            if (v.controle !== 'number')
+              return 'controle doit contenir le type de valeur, donc "number".';
+            return true;
+          },
+          indice:
+            'Premier trou : === (égalité stricte). Second trou : le nom de la variable finale, valeur.',
+        },
       ],
       codeInitial:
         '// valeur est parfois un nombre, parfois du texte comme "4"\n// Ne saute que si c\'est un VRAI nombre.\n\nlet position = -1;\n',
@@ -517,7 +603,11 @@ typeof true;      // "boolean"
       lecon: `📖 Une variable créée avec <code>let</code> ou <code>const</code> n'existe qu'à l'<b>intérieur du bloc</b>
       <code>{ }</code> où elle est déclarée — c'est la <b>portée de bloc</b>. En dehors, elle est introuvable.
       Pour l'utiliser après un <code>if</code>, il faut la déclarer <b>avant</b> le bloc, puis l'affecter dedans.
-      (L'ancien <code>var</code> n'a pas cette règle et cause des bugs : on préfère <code>let</code>/<code>const</code>.)`,
+      (L'ancien <code>var</code> n'a pas cette règle et cause des bugs : on préfère <code>let</code>/<code>const</code>.)
+      <br><br>💼 <b>Dans une vraie appli :</b> plus une variable est visible loin, plus elle peut être
+      modifiée par erreur — dans un fichier de 500 lignes, c'est l'enfer à déboguer. La règle des
+      pros : déclarer chaque variable <b>au plus près</b> de l'endroit où on s'en sert, avec la
+      portée la plus petite possible.`,
       objectif: `Le code veut sauter à la case 4, mais <code>position</code> est déclarée <b>dans</b> le <code>if</code> :
       dehors, elle n'existe plus ! Déclare <code>position</code> <b>avant</b> le <code>if</code> pour qu'elle survive.`,
       decortiquer: [
@@ -592,7 +682,242 @@ if (true) { resultat = 2; }  // …affectée dedans → resultat vaut 2`,
         return `La grenouille est sur la case ${sim.frog.x}, mais la mouche est sur la case 4 !`;
       },
       bravo() {
-        return '🎉 Portée maîtrisée ! Tu sais où vivent tes variables. Fin du monde des variables 📦';
+        return '🎉 Portée maîtrisée ! Tu sais où vivent tes variables. Dernière étape du monde : ton premier vrai PROJET 🛫';
+      },
+    },
+    {
+      titre: 'PROJET — Le plan de vol',
+      lecon: `🛫 Jusqu'ici tu as écrit une ou deux lignes à la fois. Un <b>vrai programme</b>,
+      c'est une suite d'étapes qui se lisent de haut en bas :
+      <b>1. configurer</b> (les constantes), <b>2. valider</b> (ne jamais faire confiance aux
+      données reçues), <b>3. calculer</b> (des étapes intermédiaires bien nommées),
+      <b>4. agir</b> (utiliser le résultat).
+      <br><br>💼 <b>Dans une vraie appli :</b> un développeur passe plus de temps à <b>lire</b> du code
+      qu'à en écrire. Des noms clairs (<code>tailleFiable</code>, pas <code>t</code>) et des
+      commentaires qui expliquent le <b>pourquoi</b> font la différence entre un programme
+      qu'on fait évoluer en cinq minutes et un casse-tête qu'on jette.
+      Ce projet rassemble <b>tout le monde 1</b> : variables, const, opérateurs, types,
+      typeof, égalité stricte et portée.`,
+      objectif: `Écris le <b>programme complet</b> du plan de vol (une quinzaine de lignes), en suivant
+      les 4 étapes du squelette : la taille de bond reçue (<code>tailleBond</code>) n'est <b>pas toujours
+      un vrai nombre</b> — si ce n'en est pas un, utilise la taille de secours. Puis calcule la
+      destination : <code>x</code> = <code>bondsPrevus</code> bonds de la taille fiable,
+      <code>y</code> = <code>ligneVisee</code>. Termine la fiche du pilote (un nom, l'autorisation).`,
+      decortiquer: [
+        {
+          titre: "L'anatomie d'un vrai programme",
+          code: `// 1. CONFIGURER : les valeurs fixes, en const, bien nommées
+const vitesseMax = 10;
+
+// 2. VALIDER : ne jamais faire confiance aux données reçues
+let vitesse = 0;
+if (typeof vitesseRecue === "number") {
+  vitesse = vitesseRecue;
+}
+
+// 3. CALCULER : des étapes intermédiaires bien nommées
+let distance = vitesse * 2;
+
+// 4. AGIR : utiliser le résultat`,
+        },
+        {
+          titre: 'Bien nommer, ça change tout',
+          code: `// Illisible — que représentent a, b ?
+let a = 3;
+let b = a * 2;
+
+// Lisible — le code se relit comme une phrase :
+let bonds = 3;
+let distanceTotale = bonds * 2;`,
+        },
+      ],
+      exos: [
+        {
+          type: 'predire',
+          enonce: `Dans un programme de 500 lignes, pourquoi préférer <code>distanceTotale</code> à <code>dt</code> ?`,
+          options: [
+            'le programme va plus vite',
+            'le code se relit sans effort, même six mois plus tard',
+            'ça consomme moins de mémoire',
+          ],
+          bonne: 1,
+          explication:
+            "Pour la machine, c'est pareil. Mais un humain (toi dans six mois !) comprend distanceTotale immédiatement — et c'est lui qui devra maintenir le code.",
+        },
+        {
+          type: 'refactoriser',
+          enonce: `Ce code <b>marche</b> mais il est illisible : noms d'une lettre, aucune constante.
+          Réécris-le avec <code>const tailleBond</code> (la valeur 2), puis des variables
+          <code>bonds</code>, <code>distance</code> et <code>arrivee</code> — même résultat final
+          (<code>arrivee</code> doit valoir <b>7</b>).`,
+          codeInitial: 'let x1 = 3;\nlet x2 = x1 * 2;\nlet x3 = x2 + 1;',
+          solution:
+            'const tailleBond = 2;\nlet bonds = 3;\nlet distance = bonds * tailleBond;\nlet arrivee = distance + 1;',
+          extract: ['arrivee'],
+          verifie: (v, code) => {
+            if (/\bx[123]\b/.test(code))
+              return 'Il reste des noms x1/x2/x3 : renomme-les en bonds, distance, arrivee.';
+            if (!/const\s+tailleBond/.test(code))
+              return 'Range la taille de bond (2) dans const tailleBond.';
+            if (v.arrivee !== 7)
+              return 'Le comportement a changé ! arrivee doit toujours valoir 7.';
+            return true;
+          },
+          indice:
+            'const tailleBond = 2; let bonds = 3; let distance = bonds * tailleBond; let arrivee = distance + 1;',
+        },
+        {
+          type: 'lire',
+          enonce: `Le journal de bord de la grenouille est presque terminé. Lis-le <b>en entier</b>
+          (c'est comme ça qu'on travaille sur un vrai projet : comprendre avant d'écrire),
+          puis remplace les trois <code>___</code>.`,
+          codeInitial: `// ── Journal de bord ──────────────────────
+const nomDuLac = "Lac aux Nénuphars";
+
+// Ce matin : 3 bonds de 2 cases chacun
+let bondsMatin = 3;
+let distanceMatin = bondsMatin * ___;
+
+// L'après-midi, elle double la distance du matin
+let distanceApresMidi = distanceMatin * 2;
+
+// Total de la journée : matin plus après-midi
+let distanceTotale = distanceMatin ___ distanceApresMidi;
+
+// Fatiguée si plus de 15 cases dans la journée
+let fatiguee = distanceTotale > 15;
+
+// Trace la distance totale dans la console
+parle(___);`,
+          solution: `const nomDuLac = "Lac aux Nénuphars";
+let bondsMatin = 3;
+let distanceMatin = bondsMatin * 2;
+let distanceApresMidi = distanceMatin * 2;
+let distanceTotale = distanceMatin + distanceApresMidi;
+let fatiguee = distanceTotale > 15;
+parle(distanceTotale);`,
+          extract: ['distanceMatin', 'distanceTotale', 'fatiguee'],
+          verifie: v => {
+            if (v.distanceMatin !== 6)
+              return '3 bonds de 2 cases : distanceMatin doit valoir 6 (relis le commentaire).';
+            if (v.distanceTotale !== 18)
+              return 'Total = matin PLUS après-midi : distanceTotale doit valoir 18.';
+            if (v.fatiguee !== true) return 'Avec 18 cases (> 15), fatiguee doit valoir true.';
+            return true;
+          },
+          indice:
+            "Trous dans l'ordre : 2 (la taille d'un bond), + (l'addition), distanceTotale (dans parle).",
+        },
+        {
+          type: 'predire',
+          enonce: `Quel est le bon ordre des étapes d'un programme bien construit ?`,
+          options: [
+            'calculer → configurer → agir → valider',
+            'configurer → valider → calculer → agir',
+            "agir d'abord, on verra bien ensuite",
+          ],
+          bonne: 1,
+          explication:
+            "D'abord poser les constantes, puis vérifier les données reçues, puis calculer, et agir en dernier : chaque étape s'appuie sur la précédente.",
+        },
+      ],
+      codeInitial: `// ─── PLAN DE VOL ─────────────────────────────────────
+// Données reçues : bondsPrevus, tailleBond (pas toujours
+// fiable !) et ligneVisee. Programme complet en 4 étapes.
+
+// 1. CONFIGURER — taille de secours (ne change jamais)
+const tailleParDefaut = 1;
+
+// 2. VALIDER — tailleFiable : tailleBond seulement si
+//    c'est un vrai nombre, sinon la taille de secours.
+//    (Déclare-la AVANT le bloc : question de portée !)
+let tailleFiable = tailleBond;
+
+// 3. CALCULER — la destination
+let x = 0;
+let y = 0;
+
+// 4. AGIR — la fiche du pilote
+let nomPilote = "";
+let pretAuDecollage = false;
+`,
+      indice:
+        'Étape 2 : let tailleFiable = tailleParDefaut; puis if (typeof tailleBond === "number") { tailleFiable = tailleBond; }. Étape 3 : x = bondsPrevus * tailleFiable et y = ligneVisee. Étape 4 : un nom entre guillemets et true.',
+      solution: `// 1. CONFIGURER
+const tailleParDefaut = 1;
+
+// 2. VALIDER — ne garder tailleBond que si c'est un vrai nombre
+let tailleFiable = tailleParDefaut;
+if (typeof tailleBond === "number") {
+  tailleFiable = tailleBond;
+}
+
+// 3. CALCULER
+let x = bondsPrevus * tailleFiable;
+let y = ligneVisee;
+
+// 4. AGIR
+let nomPilote = "Kermit";
+let pretAuDecollage = true;`,
+      requis: [
+        { re: /\bconst\b/, msg: 'Étape 1 : la taille de secours est une constante (const).' },
+        {
+          re: /typeof/,
+          msg: 'Étape 2 : vérifie le type de tailleBond avec typeof — ne lui fais pas confiance !',
+        },
+        { re: /if\s*\(/, msg: 'Étape 2 : il faut un if pour choisir la taille fiable.' },
+      ],
+      scenarios: [
+        {
+          label: 'mission normale (tailleBond = 2)',
+          env: { bondsPrevus: 2, tailleBond: 2, ligneVisee: 1 },
+          etang: etang(8, 3, 0, 0, [
+            [0, 0],
+            [4, 1, 'mouche'],
+          ]),
+        },
+        {
+          label: 'tailleBond est du texte déguisé ("2")',
+          env: { bondsPrevus: 3, tailleBond: '2', ligneVisee: 0 },
+          etang: etang(8, 3, 0, 0, [
+            [0, 0],
+            [3, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'grande mission (3 bonds de 2, ligne 2)',
+          env: { bondsPrevus: 3, tailleBond: 2, ligneVisee: 2 },
+          etang: etang(8, 3, 0, 0, [
+            [0, 0],
+            [6, 2, 'mouche'],
+          ]),
+        },
+      ],
+      extract: ['tailleFiable', 'x', 'y', 'nomPilote', 'pretAuDecollage'],
+      after(v, sim) {
+        if (typeof v.tailleFiable !== 'number')
+          return 'tailleFiable doit contenir un NOMBRE — si tailleBond est du texte, prends la taille de secours.';
+        if (typeof v.x !== 'number' || typeof v.y !== 'number')
+          return 'x et y doivent contenir des nombres (étape 3 : le calcul de destination).';
+        if (typeof v.nomPilote !== 'string' || v.nomPilote.length === 0)
+          return 'nomPilote doit être un texte non vide, entre guillemets (étape 4).';
+        if (v.pretAuDecollage !== true)
+          return 'Décollage refusé : pretAuDecollage doit valoir true (le booléen, sans guillemets).';
+        allerA(sim, v.x, v.y);
+      },
+      check(sim, v, env) {
+        const tailleAttendue = typeof env.tailleBond === 'number' ? env.tailleBond : 1;
+        const xAttendu = env.bondsPrevus * tailleAttendue;
+        if (sim.frog.x === xAttendu && sim.frog.y === env.ligneVisee && sim.mangees > 0)
+          return true;
+        if (typeof env.tailleBond !== 'number' && v.tailleFiable !== 1)
+          return `tailleBond vaut "${env.tailleBond}" (du texte !) : la taille fiable devait être celle de secours (1).`;
+        return `La grenouille est en (${sim.frog.x},${sim.frog.y}), mais la mouche est en (${xAttendu},${env.ligneVisee}). Vérifie tes calculs de l'étape 3 !`;
+      },
+      bravo(v) {
+        return `🛫 Décollage réussi, capitaine <b>${echapper(v.nomPilote)}</b> ! Tu viens d'écrire
+        ton premier vrai programme : configuration, validation, calcul, action. C'est exactement
+        comme ça qu'on structure le code d'une vraie application. Fin du monde des variables 📦`;
       },
     },
   ],
