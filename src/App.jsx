@@ -7,6 +7,7 @@ import ProgressBar from './components/ProgressBar.jsx';
 import IntroMonde from './components/IntroMonde.jsx';
 import VictoireFinale from './components/VictoireFinale.jsx';
 import Progression from './components/Progression.jsx';
+import Memo from './components/Memo.jsx';
 
 const etatInitial = {
   mondeIdx: 0,
@@ -250,12 +251,19 @@ function reinitialiserProgression() {
 export default function App() {
   const [etat, dispatch] = useReducer(reducer, undefined, chargerEtat);
   const [theme, setTheme] = useState(themeInitial);
+  // Fiche mémo du monde courant : état d'interface pur, jamais persisté.
+  const [memoOuvert, setMemoOuvert] = useState(false);
   const cle = cleNiveau(etat.mondeIdx, etat.niveauIdx);
   const victoireJs = pisteTerminee('js', etat.faits) && !etat.victoireVue;
 
   useEffect(() => {
     sauvegarderEtat(etat);
   }, [etat]);
+
+  // Changer de monde referme la fiche mémo (elle décrit le monde courant).
+  useEffect(() => {
+    setMemoOuvert(false);
+  }, [etat.mondeIdx]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -295,6 +303,16 @@ export default function App() {
         >
           📊
         </button>
+        {MONDES[etat.mondeIdx].memo && (
+          <button
+            className="btn btn-sec btn-theme"
+            onClick={() => setMemoOuvert(true)}
+            title="Mémo du monde : l'antisèche de syntaxe (jamais pénalisée)"
+            aria-label="Ouvrir le mémo du monde"
+          >
+            📋
+          </button>
+        )}
         <button className="btn btn-sec" onClick={() => dispatch({ type: 'OUVRIR_CARTE' })}>
           Niveaux
         </button>
@@ -326,6 +344,10 @@ export default function App() {
           dispatch={dispatch}
           onReinitialiser={reinitialiserProgression}
         />
+      )}
+
+      {memoOuvert && MONDES[etat.mondeIdx].memo && (
+        <Memo monde={MONDES[etat.mondeIdx]} onFermer={() => setMemoOuvert(false)} />
       )}
 
       {etat.progressionOuverte && (

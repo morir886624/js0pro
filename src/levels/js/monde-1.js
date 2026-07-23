@@ -10,6 +10,27 @@ export default {
   mascotte: grenouille(
     'Elle saute de nénuphar en nénuphar et attrape des mouches 🪰. Tes variables lui disent exactement où sauter !',
   ),
+  memo: `
+    <h3>Déclarer</h3>
+    <pre>let score = 0;      // variable : peut changer
+const taille = 2;   // constante : ne change JAMAIS
+score = 5;          // réaffectation (sans let !)</pre>
+    <h3>Types de valeurs</h3>
+    <pre>7  3.5            // nombre
+"Bonjour"         // texte (guillemets)
+true  false       // booléen
+typeof x          // le type ("number", "string", "boolean"…)</pre>
+    <h3>Opérateurs</h3>
+    <pre>+  -  *  /   // calculs ("2" + 3 colle du texte : "23" !)
+x === y      // égalité STRICTE (valeur ET type)
+x !== y      // différent</pre>
+    <h3>Portée</h3>
+    <pre>let a = 1;          // visible partout après cette ligne
+{ let b = 2; }      // b n'existe QUE dans ce bloc</pre>
+    <h3>Pièges classiques</h3>
+    <p><code>=</code> range, <code>===</code> compare. <code>const</code> par défaut,
+    <code>let</code> seulement si la valeur doit changer. Une donnée qui vient de
+    l'extérieur peut être du texte déguisé : vérifie avec <code>typeof</code>.</p>`,
   niveaux: [
     {
       titre: 'Ta première variable',

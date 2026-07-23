@@ -21,13 +21,36 @@ export default {
     msgChute: x =>
       `💦 Splash ! L'abeille est tombée dans l'eau (case ${x}), les ailes trempées. Elle ne peut se poser que sur les nénuphars !`,
   },
+  memo: `
+    <h3>Répéter</h3>
+    <pre>for (let i = 0; i &lt; 5; i++) { … }   // 5 tours : i vaut 0 à 4
+while (condition) { … }             // tant que c'est vrai
+do { … } while (condition);         // teste APRÈS : au moins 1 tour
+for (const x of tableau) { … }      // chaque élément, sans compteur</pre>
+    <h3>Contrôler</h3>
+    <pre>break;      // sort de la boucle immédiatement
+continue;   // abandonne ce tour, passe au suivant</pre>
+    <h3>Patrons utiles</h3>
+    <pre>let total = 0;                       // ACCUMULER
+for (const n of t) total = total + n;
+
+for (const n of t) {                 // CHERCHER puis s'arrêter
+  if (n > 5) { trouve = n; break; }
+}</pre>
+    <h3>Pièges classiques</h3>
+    <p><code>i &lt; 5</code> fait 5 tours (0 à 4), <code>i &lt;= 5</code> en fait 6.
+    Un <code>while</code> dont la condition ne devient jamais fausse ne s'arrête
+    jamais. <code>for...of</code> donne les valeurs, <code>for...in</code> les index.</p>`,
   niveaux: [
     {
       titre: 'La boucle for',
       lecon: `📖 Une <b>boucle</b> répète des instructions. La boucle <code>for</code> :
       <code>for (let i = 0; i &lt; 5; i++) { ... }</code>
       → « pars de i = 0, continue tant que i &lt; 5, et ajoute 1 à i à chaque tour ».
-      Le bloc entre accolades s'exécute donc 5 fois.`,
+      Le bloc entre accolades s'exécute donc 5 fois.
+      <br><br>💼 <b>Dans une vraie appli :</b> afficher les 20 produits d'une page, envoyer un
+      rappel à chaque abonné, retenter 3 fois une connexion : dès qu'on ferait un copier-coller,
+      on écrit une boucle à la place. Copier-coller du code, c'est copier-coller ses futurs bugs.`,
       objectif: `La fleur 🌸 est sur la case 5. Plutôt que d'écrire <code>vole()</code> cinq fois,
       écris une <b>boucle for</b> qui appelle <code>vole()</code> 5 fois !`,
       decortiquer: [
@@ -104,7 +127,11 @@ export default {
       lecon: `📖 La boucle <code>while</code> répète <b>tant qu'une condition est vraie</b> :
       <code>while (condition) { ... }</code>
       On l'utilise quand on ne sait pas d'avance combien de tours il faudra.
-      ⚠️ Si la condition ne devient jamais fausse… boucle infinie !`,
+      ⚠️ Si la condition ne devient jamais fausse… boucle infinie !
+      <br><br>💼 <b>Dans une vraie appli :</b> « télécharge tant qu'il reste des morceaux »,
+      « redemande tant que la réponse est invalide » : le <code>while</code> gère tout ce dont
+      la durée dépend des données, pas d'un nombre connu d'avance. Et la boucle infinie qui
+      fige un onglet est un bug si célèbre qu'un site d'entraide s'appelle… Stack Overflow.`,
       objectif: `La fonction <code>position()</code> te donne la case actuelle de l'abeille.
       Avec un <code>while</code>, fais-la voler <b>tant que</b> <code>position()</code> est plus petite que 6.`,
       decortiquer: [
@@ -188,7 +215,10 @@ while (n < 3) {    // répète TANT QUE la condition est vraie
       lecon: `📖 Le compteur <code>i</code> de la boucle n'est pas qu'un simple compteur :
       on peut <b>l'utiliser dans les calculs</b> du bloc !
       <code>for (let i = 1; i &lt;= 3; i++) { console.log(i * 10); }</code>
-      → affiche 10, 20, 30. À chaque tour, i change, donc le calcul change.`,
+      → affiche 10, 20, 30. À chaque tour, i change, donc le calcul change.
+      <br><br>💼 <b>Dans une vraie appli :</b> le compteur numérote les lignes d'un tableau,
+      calcule la position de chaque vignette d'une galerie, génère les boutons « page 1, 2, 3… »
+      d'une pagination. Dès que le résultat dépend du numéro du tour, <code>i</code> travaille.`,
       objectif: `Les nénuphars sont sur les cases <b>2, 4, 6 et 8</b> — les doubles de 1, 2, 3 et 4 !
       Écris une boucle où <code>i</code> va de 1 à 4, et appelle <code>voleA(i * 2)</code>.`,
       decortiquer: [
@@ -269,7 +299,10 @@ while (n < 3) {    // répète TANT QUE la condition est vraie
       lecon: `📖 Deux mots-clés contrôlent les boucles de l'intérieur :
       <code>break</code> <b>arrête</b> la boucle immédiatement,
       <code>continue</code> <b>saute au tour suivant</b> sans finir le tour en cours.
-      <code>for (...) { if (i === 3) continue; ... }</code> → le tour où i vaut 3 est ignoré.`,
+      <code>for (...) { if (i === 3) continue; ... }</code> → le tour où i vaut 3 est ignoré.
+      <br><br>💼 <b>Dans une vraie appli :</b> <code>continue</code> filtre en passant : lors d'un
+      import de contacts, on saute les lignes vides ou mal formées au lieu de faire planter tout
+      l'import. « Ignorer ce cas et passer au suivant » est un réflexe de code robuste.`,
       objectif: `L'abeille doit visiter les cases 1 à 6… mais une toile d'araignée 🕸️ bloque la case <b>3</b> !
       Boucle de 1 à 6 avec <code>voleA(i)</code>, et utilise <code>continue</code> pour ignorer la case 3.`,
       decortiquer: [
@@ -364,7 +397,10 @@ while (n < 3) {    // répète TANT QUE la condition est vraie
       lecon: `📖 Pour parcourir <b>chaque élément d'un tableau</b>, la boucle <code>for...of</code> est parfaite :
       <code>for (const element of tableau) { ... }</code>
       À chaque tour, <code>element</code> prend la valeur suivante du tableau.
-      Pas de compteur à gérer — impossible de se tromper !`,
+      Pas de compteur à gérer — impossible de se tromper !
+      <br><br>💼 <b>Dans une vraie appli :</b> les données arrivent presque toujours en tableau —
+      articles d'un panier, messages d'une conversation, résultats d'une recherche.
+      <code>for...of</code> est la boucle qu'on écrit dix fois par jour pour les parcourir.`,
       objectif: `Le tableau <code>fleurs</code> contient les cases où t'attendent des fleurs 🌸.
       Avec un <code>for...of</code>, fais butiner l'abeille sur chacune avec <code>voleA(...)</code>.`,
       decortiquer: [
@@ -465,7 +501,11 @@ for (const n of notes) {   // n prend chaque valeur : 12, puis 8, puis 15
       titre: 'Répéter au moins une fois : do...while',
       lecon: `📖 La boucle <code>do...while</code> exécute son corps <b>d'abord</b>, puis teste la condition :
       <code>do { ... } while (condition);</code>. Résultat : le corps tourne <b>au moins une fois</b>,
-      même si la condition est fausse dès le départ — contrairement au <code>while</code> classique.`,
+      même si la condition est fausse dès le départ — contrairement au <code>while</code> classique.
+      <br><br>💼 <b>Dans une vraie appli :</b> « afficher le menu, puis redemander tant que le
+      choix est invalide », « tirer une carte, puis continuer tant que la partie n'est pas finie » :
+      quand l'action doit avoir lieu <b>avant</b> de pouvoir décider si on recommence,
+      c'est un <code>do...while</code>.`,
       objectif: `L'abeille butine toujours la <b>première</b> fleur, puis continue tant qu'il en reste.
       Utilise un <code>do...while</code> : avance d'une case et butine, <b>tant que</b> tu n'as pas atteint <code>cible</code>.`,
       decortiquer: [
@@ -562,7 +602,11 @@ do {
       lecon: `📖 <code>break</code> <b>sort immédiatement</b> d'une boucle, sans finir le tour ni les suivants.
       Utile pour s'arrêter dès qu'une condition est remplie :
       <code>for (…) { if (trouve) break; }</code>. Ne confonds pas avec <code>continue</code>,
-      qui saute seulement au tour suivant.`,
+      qui saute seulement au tour suivant.
+      <br><br>💼 <b>Dans une vraie appli :</b> chercher un utilisateur dans une liste de 100 000 :
+      dès qu'on l'a trouvé, <code>break</code> — inutile de parcourir les 99 999 autres.
+      S'arrêter dès que possible, c'est la différence entre une recherche instantanée
+      et une page qui rame.`,
       objectif: `Une toile d'araignée 🕸️ barre la route à la case <code>toile</code> !
       Fais avancer l'abeille case par case en butinant, mais <code>break</code> <b>avant</b> de foncer dans la toile.`,
       decortiquer: [
@@ -678,7 +722,246 @@ for (const n of nombres) {
         return `L'abeille a butiné ${sim.mangees} fleur(s) sur ${attendu} avant la toile. Butine toutes les cases sûres, puis break.`;
       },
       bravo() {
-        return "🎉 Championne des boucles ! for, while, do...while, continue, break, for...of : l'abeille ne s'arrête plus (sauf avec break 😉). 🐝🔁";
+        return "🎉 break maîtrisé ! Il ne reste qu'à tout combiner : place au PROJET de la ruche 🐝";
+      },
+    },
+    {
+      titre: 'PROJET — La grande récolte',
+      lecon: `🐝 La ruche t'a confié la récolte du jour : un champ de fleurs (un tableau de cases),
+      une toile d'araignée quelque part, et un <b>quota</b> à ne pas dépasser (la ruche est
+      pleine !). Une seule boucle bien construite gère tout : elle <b>parcourt</b>
+      (<code>for...of</code>), <b>filtre</b> (<code>continue</code>), <b>s'arrête à temps</b>
+      (<code>break</code>) et <b>compte</b> au passage.
+      <br><br>💼 <b>Dans une vraie appli :</b> c'est mot pour mot la boucle d'un traitement de
+      données : parcourir les résultats, ignorer les entrées invalides, s'arrêter au quota
+      (les 20 premiers résultats d'une recherche), compter ce qu'on a gardé. Ce projet
+      rassemble <b>tout le monde 3</b> : for...of, continue, break et l'accumulation.`,
+      objectif: `Écris le programme complet de la récolte : parcours <code>fleurs</code> avec
+      <code>for...of</code> ; saute la case <code>toile</code> 🕸️ avec <code>continue</code> ;
+      arrête tout avec <code>break</code> dès que <code>recoltees</code> atteint
+      <code>nectarMax</code> ; butine chaque fleur retenue avec <code>voleA(...)</code> et
+      compte-la. Termine par <code>quotaAtteint</code>.`,
+      decortiquer: [
+        {
+          titre: "Une boucle qui filtre, compte et sait s'arrêter",
+          code: `const commandes = [12, 0, 8, 25, 3];
+let traitees = 0;
+for (const c of commandes) {
+  if (c === 0) continue;      // filtrer : commande vide → suivante
+  if (traitees === 3) break;  // s'arrêter : les 3 premières suffisent
+  traitees = traitees + 1;    // compter ce qu'on garde
+}`,
+        },
+        {
+          titre: "L'ordre des gardes compte",
+          code: `for (const f of fleurs) {
+  if (f === toile) continue;       // 1. d'abord écarter l'invalide
+  if (recoltees === quota) break;  // 2. puis vérifier le quota
+  butiner(f);                      // 3. enfin traiter
+}
+// Inverser 1 et 2 changerait le résultat quand la toile
+// arrive pile au moment où le quota est atteint !`,
+        },
+      ],
+      exos: [
+        {
+          type: 'predire',
+          enonce: `<code>let total = 0;
+          for (const n of [1, 2, 3, 4]) { if (n === 3) break; total = total + n; }</code>
+          — que vaut <code>total</code> ?`,
+          options: ['3', '6', '10'],
+          bonne: 0,
+          explication:
+            'La boucle additionne 1 puis 2, et break coupe tout dès que n vaut 3 : total vaut 3.',
+        },
+        {
+          type: 'refactoriser',
+          enonce: `Quatre fois la même ligne… Remplace ce copier-coller par une boucle
+          <code>for</code> de 4 tours (même résultat : <code>miel</code> vaut <b>8</b>).`,
+          codeInitial:
+            'let miel = 0;\nmiel = miel + 2;\nmiel = miel + 2;\nmiel = miel + 2;\nmiel = miel + 2;',
+          solution: 'let miel = 0;\nfor (let i = 0; i < 4; i++) {\n  miel = miel + 2;\n}',
+          extract: ['miel'],
+          verifie: (v, code) => {
+            if (!/\bfor\b/.test(code)) return 'Utilise une boucle for pour répéter.';
+            if ((code.match(/miel\s*=\s*miel\s*\+\s*2/g) || []).length > 1)
+              return "La ligne « miel = miel + 2 » ne doit plus apparaître qu'UNE fois (dans la boucle).";
+            if (v.miel !== 8) return 'Le comportement a changé ! miel doit toujours valoir 8.';
+            return true;
+          },
+          indice: 'for (let i = 0; i < 4; i++) { miel = miel + 2; }',
+        },
+        {
+          type: 'lire',
+          enonce: `Lis le tri du pollen <b>en entier</b>, puis remplace les trois <code>___</code> :
+          le mot-clé du parcours, celui qui saute les paniers vides, et la variable affichée.`,
+          codeInitial: `// ── Le tri du pollen ─────────────────────
+const paniers = [4, 0, 7, 3, 9];
+let bons = 0;
+let total = 0;
+
+// On examine chaque panier du tableau
+for (const p ___ paniers) {
+  // Un panier vide ne compte pas : tour suivant !
+  if (p === 0) ___;
+  bons = bons + 1;
+  total = total + p;
+}
+
+// La moyenne des paniers non vides
+let moyenne = total / bons;
+parle(___);   // affiche la moyenne`,
+          solution: `const paniers = [4, 0, 7, 3, 9];
+let bons = 0;
+let total = 0;
+for (const p of paniers) {
+  if (p === 0) continue;
+  bons = bons + 1;
+  total = total + p;
+}
+let moyenne = total / bons;
+parle(moyenne);`,
+          extract: ['bons', 'total', 'moyenne'],
+          verifie: (v, code) => {
+            if (v.bons !== 4) return 'Un seul panier est vide : bons doit valoir 4 (continue !).';
+            if (v.total !== 23) return 'total doit valoir 4 + 7 + 3 + 9 = 23.';
+            if (v.moyenne !== 5.75) return 'moyenne = total / bons = 5.75.';
+            if (!/parle\s*\(\s*moyenne\s*\)/.test(code))
+              return 'Le dernier trou : affiche la variable moyenne avec parle(moyenne).';
+            return true;
+          },
+          indice:
+            "Trous dans l'ordre : of (parcours), continue (panier vide), moyenne (l'affichage).",
+        },
+        {
+          type: 'predire',
+          enonce: `Au milieu de la récolte, l'abeille croise la case piégée. Pour ignorer
+          <b>seulement cette case</b> et finir la récolte, elle utilise… ?`,
+          options: ['break', 'continue', 'return'],
+          bonne: 1,
+          explication:
+            'continue saute juste ce tour-là ; break abandonnerait toute la fin de la récolte.',
+        },
+      ],
+      codeInitial: `// ─── LA GRANDE RÉCOLTE ──────────────────────────────
+// Données : fleurs (tableau de cases), toile (la case
+// piégée 🕸️), nectarMax (quota de fleurs à récolter).
+
+// 1. CONFIGURER — le compteur de récolte
+let recoltees = 0;
+
+// 2. RÉCOLTER — parcours les fleurs : saute la case de
+//    la toile, arrête-toi net quand le quota est atteint,
+//    sinon butine (voleA) et compte.
+for (const f of fleurs) {
+  voleA(f);
+}
+
+// 3. AGIR — le rapport : le quota est-il atteint ?
+let quotaAtteint = false;
+`,
+      indice:
+        'Dans la boucle, deux gardes AVANT voleA : if (f === toile) continue; puis if (recoltees === nectarMax) break; Ensuite voleA(f) et recoltees = recoltees + 1. Enfin quotaAtteint = recoltees === nectarMax.',
+      solution: `// 1. CONFIGURER
+let recoltees = 0;
+
+// 2. RÉCOLTER — filtrer, s'arrêter à temps, compter
+for (const f of fleurs) {
+  if (f === toile) continue;
+  if (recoltees === nectarMax) break;
+  voleA(f);
+  recoltees = recoltees + 1;
+}
+
+// 3. AGIR
+let quotaAtteint = recoltees === nectarMax;`,
+      requis: [
+        {
+          re: /for\s*\(\s*(const|let)\s+\w+\s+of\b/,
+          msg: 'Parcours le tableau fleurs avec for...of !',
+        },
+        { re: /\bcontinue\b/, msg: 'La case de la toile se saute avec continue !' },
+        { re: /\bbreak\b/, msg: 'Le quota atteint, on arrête tout avec break !' },
+      ],
+      scenarios: [
+        {
+          label: 'quota 3, toile en case 3',
+          env: { fleurs: [1, 2, 3, 5, 6], toile: 3, nectarMax: 3 },
+          etang: etang(
+            8,
+            1,
+            0,
+            0,
+            [
+              [0, 0],
+              [1, 0, 'mouche'],
+              [2, 0, 'mouche'],
+              [5, 0, 'mouche'],
+              [6, 0, 'mouche'],
+            ],
+            [[3, 0, 'rocher']],
+          ),
+        },
+        {
+          label: 'petit champ, quota jamais atteint',
+          env: { fleurs: [1, 2, 4], toile: 6, nectarMax: 5 },
+          etang: etang(
+            8,
+            1,
+            0,
+            0,
+            [
+              [0, 0],
+              [1, 0, 'mouche'],
+              [2, 0, 'mouche'],
+              [4, 0, 'mouche'],
+            ],
+            [[6, 0, 'rocher']],
+          ),
+        },
+        {
+          label: 'toile dès la première fleur, quota 2',
+          env: { fleurs: [2, 3, 4, 5], toile: 2, nectarMax: 2 },
+          etang: etang(
+            7,
+            1,
+            0,
+            0,
+            [
+              [0, 0],
+              [3, 0, 'mouche'],
+              [4, 0, 'mouche'],
+              [5, 0, 'mouche'],
+            ],
+            [[2, 0, 'rocher']],
+          ),
+        },
+      ],
+      api(sim) {
+        return { voleA: x => allerA(sim, x, 0) };
+      },
+      extract: ['recoltees', 'quotaAtteint'],
+      check(sim, v, env) {
+        let attendues = 0;
+        for (const f of env.fleurs) {
+          if (f === env.toile) continue;
+          if (attendues === env.nectarMax) break;
+          attendues++;
+        }
+        if (sim.cogne)
+          return `Zzzt ! L'abeille a foncé dans la toile 🕸️ (case ${env.toile}). Saute cette case avec continue !`;
+        if (sim.mangees !== attendues)
+          return `${sim.mangees} fleur(s) butinée(s), il en fallait exactement ${attendues} (quota : ${env.nectarMax}, toile : case ${env.toile}).`;
+        if (v.recoltees !== attendues)
+          return `recoltees vaut ${v.recoltees}, mais ${attendues} fleur(s) ont été butinées : compte chaque fleur DANS la boucle.`;
+        if (v.quotaAtteint !== (attendues === env.nectarMax))
+          return 'quotaAtteint doit valoir true exactement quand recoltees égale nectarMax.';
+        return true;
+      },
+      bravo(v) {
+        return `🐝🏅 Récolte parfaite : ${v.recoltees} fleur(s), pas une de plus ! Parcourir,
+        filtrer, s'arrêter à temps, compter : tu viens d'écrire la boucle de traitement de
+        données qu'on retrouve dans toutes les vraies applis. Fin du monde des boucles 🔁`;
       },
     },
   ],

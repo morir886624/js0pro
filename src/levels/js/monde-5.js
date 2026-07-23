@@ -22,13 +22,38 @@ export default {
     msgChute: x =>
       `🦈 La case ${x} est en eau libre, là où rôde le brochet ! Le poisson doit rester dans les herbiers.`,
   },
+  memo: `
+    <h3>Lire et écrire</h3>
+    <pre>t[0]                  // premier (les index partent de 0)
+t[t.length - 1]       // dernier
+t.length              // nombre d'éléments
+t.push(x)  t.pop()    // ajouter à la fin / retirer le dernier</pre>
+    <h3>Les trois grandes</h3>
+    <pre>t.map(x => x * 2)             // TRANSFORMER chaque élément
+t.filter(x => x > 3)          // GARDER ceux qui passent
+t.reduce((a, x) => a + x, 0)  // RÉSUMER en une seule valeur</pre>
+    <h3>Interroger</h3>
+    <pre>t.find(x => …)      // premier qui passe (sinon undefined)
+t.some(x => …)      // au moins un ? → true/false
+t.every(x => …)     // tous ? → true/false
+t.includes(v)       // v est dedans ? ; t.indexOf(v) → sa position
+t.sort((a, b) => a - b)   // tri numérique croissant</pre>
+    <h3>Pièges classiques</h3>
+    <p>Les index partent de 0 (dernier = <code>length - 1</code>).
+    <code>sort()</code> sans comparaison trie comme du texte (10 avant 2).
+    <code>map</code>/<code>filter</code> renvoient un NOUVEAU tableau — l'original
+    reste intact.</p>`,
   niveaux: [
     {
       titre: 'Index et length',
       lecon: `📖 Un <b>tableau</b> range plusieurs valeurs dans une seule variable :
       <code>let cases = [5, 2, 7];</code>
       On accède à un élément par son <b>index</b> (à partir de 0) : <code>cases[0]</code> vaut 5.
-      <code>cases.length</code> donne le nombre d'éléments — le dernier est donc <code>cases[cases.length - 1]</code>.`,
+      <code>cases.length</code> donne le nombre d'éléments — le dernier est donc <code>cases[cases.length - 1]</code>.
+      <br><br>💼 <b>Dans une vraie appli :</b> presque toutes les données sont des listes —
+      messages d'un chat, produits d'une boutique, photos d'un album. « Le premier », « le
+      dernier », « combien ? » : ces trois questions se posent des centaines de fois par jour,
+      et <code>[0]</code>, <code>[length - 1]</code> et <code>.length</code> y répondent.`,
       objectif: `Le tableau <code>cases</code> change à chaque situation. La crevette 🦐 attend toujours sur
       la case du <b>dernier élément</b> du tableau. Range-la dans <code>derniere</code> !`,
       decortiquer: [
@@ -120,7 +145,11 @@ cases[cases.length - 1]  // 7  (le dernier)`,
       lecon: `📖 Un tableau peut <b>grandir</b> : <code>tableau.push(valeur)</code> ajoute
       la valeur <b>à la fin</b> du tableau.
       <code>let sac = [1]; sac.push(2);</code> → sac vaut [1, 2].
-      (À l'inverse, <code>tableau.pop()</code> retire le dernier élément.)`,
+      (À l'inverse, <code>tableau.pop()</code> retire le dernier élément.)
+      <br><br>💼 <b>Dans une vraie appli :</b> les listes se construisent au fil de l'eau :
+      chaque message envoyé fait un <code>push</code> dans la conversation, chaque article
+      ajouté un <code>push</code> dans le panier, chaque action un <code>push</code> dans
+      l'historique (et <code>pop</code> pour « Annuler » !).`,
       objectif: `Le tableau <code>chemin</code> contient déjà la case 2. Ajoute les cases <b>4</b> puis <b>6</b>
       avec <code>push</code> : le poisson suivra le chemin complet et gobera les 3 crevettes !`,
       decortiquer: [
@@ -205,7 +234,11 @@ sac.pop();     // retire le dernier → [1, 2]`,
       lecon: `📖 <code>map</code> fabrique un <b>nouveau tableau</b> en transformant chaque élément :
       <code>let doubles = [1, 2, 3].map(n =&gt; n * 2);</code> → [2, 4, 6]
       La fonction fléchée est appliquée à chaque élément, un par un.
-      Le tableau d'origine n'est pas modifié.`,
+      Le tableau d'origine n'est pas modifié.
+      <br><br>💼 <b>Dans une vraie appli :</b> <code>map</code> transforme les données brutes en
+      affichage : les prix en prix TTC, les dates en « il y a 2 h », les objets d'une API en
+      lignes de tableau. En React, chaque liste à l'écran est littéralement un
+      <code>donnees.map(d =&gt; …)</code>.`,
       objectif: `Les crevettes 🦐 sont sur les cases <b>doubles</b> de celles du tableau <code>nombres</code>.
       Crée <code>doubles</code> avec <code>map</code> : le poisson visitera chaque case du résultat.`,
       decortiquer: [
@@ -300,7 +333,11 @@ let d = n.map(x => x * 2);   // nouveau tableau [2, 4, 6]
       lecon: `📖 <code>filter</code> fabrique un nouveau tableau en <b>gardant seulement</b>
       les éléments qui passent un test :
       <code>let petits = [3, 8, 1].filter(n =&gt; n &lt; 5);</code> → [3, 1]
-      Au passage : <code>n % 2</code> donne le <b>reste</b> de la division par 2 — il vaut 0 si n est pair !`,
+      Au passage : <code>n % 2</code> donne le <b>reste</b> de la division par 2 — il vaut 0 si n est pair !
+      <br><br>💼 <b>Dans une vraie appli :</b> chaque case à cocher d'une boutique (« en stock »,
+      « moins de 50 € »), chaque onglet « non lus », chaque barre de recherche est un
+      <code>filter</code> sur la liste complète. Filtrer sans toucher à l'original permet
+      d'enlever le filtre… et de tout retrouver.`,
       objectif: `Seules les cases <b>paires</b> du tableau <code>nombres</code> ont un herbier avec une crevette 🦐.
       Crée le tableau <code>pairs</code> avec <code>filter</code> : le poisson visitera chaque case gardée.`,
       decortiquer: [
@@ -395,7 +432,10 @@ let petits = n.filter(x => x < 5);   // garde ceux qui passent le test → [3, 1
       lecon: `📖 <code>reduce</code> <b>résume</b> un tableau en une seule valeur :
       <code>let total = [1, 2, 3].reduce((acc, n) =&gt; acc + n, 0);</code> → 6
       <code>acc</code> est l'accumulateur (il démarre à 0, le 2e argument),
-      et à chaque élément, on renvoie sa nouvelle valeur.`,
+      et à chaque élément, on renvoie sa nouvelle valeur.
+      <br><br>💼 <b>Dans une vraie appli :</b> le total du panier, la moyenne des notes,
+      le temps total d'une playlist : chaque fois qu'une liste devient UN chiffre,
+      c'est un <code>reduce</code>. C'est la méthode des récapitulatifs et des statistiques.`,
       objectif: `Le tableau <code>nombres</code> contient les longueurs des coups de nageoire du poisson.
       Calcule <code>total</code> avec <code>reduce</code> : la crevette 🦐 attend sur la case du total !`,
       decortiquer: [
@@ -489,7 +529,11 @@ let total = n.reduce((acc, x) => acc + x, 0);  // 6
       lecon: `📖 Trois méthodes qui <b>interrogent</b> un tableau avec une condition :
       <code>find</code> renvoie le <b>premier élément</b> qui correspond (ou <code>undefined</code>) ;
       <code>some</code> renvoie <code>true</code> si <b>au moins un</b> correspond ;
-      <code>every</code> renvoie <code>true</code> si <b>tous</b> correspondent.`,
+      <code>every</code> renvoie <code>true</code> si <b>tous</b> correspondent.
+      <br><br>💼 <b>Dans une vraie appli :</b> <code>find</code> retrouve l'utilisateur par son
+      identifiant, <code>every</code> vérifie que tous les champs du formulaire sont remplis
+      avant d'activer « Envoyer », <code>some</code> détecte s'il reste au moins une tâche
+      en retard pour afficher l'alerte.`,
       objectif: `Le tableau <code>cases</code> liste des numéros de cases. Avec <code>find</code>,
       trouve la <b>première</b> case supérieure ou égale à <code>4</code> et range-la dans <code>cible</code> :
       le poisson y nagera chercher la crevette 🦐.`,
@@ -584,7 +628,11 @@ notes.every(n => n >= 10);          // false (6 ne passe pas)`,
       lecon: `📖 <code>includes(x)</code> répond <code>true</code>/<code>false</code> : « x est-il dans le tableau ? » ;
       <code>indexOf(x)</code> renvoie sa <b>position</b> (ou <code>-1</code> s'il est absent) ;
       <code>sort</code> <b>range</b> le tableau. ⚠️ Pour des nombres, il faut lui donner
-      une comparaison : <code>tab.sort((a, b) =&gt; a - b)</code> (sans elle, il trie comme du texte !).`,
+      une comparaison : <code>tab.sort((a, b) =&gt; a - b)</code> (sans elle, il trie comme du texte !).
+      <br><br>💼 <b>Dans une vraie appli :</b> « trier par prix », « trier par date », « ce pseudo
+      est-il déjà pris ? » : <code>sort</code> et <code>includes</code> sont derrière la moitié
+      des écrans de liste. Et le tri « texte » qui place 10 avant 2 est un bug réellement
+      croisé sur de vrais sites marchands.`,
       objectif: `Une crevette 🦐 se cache dans le tableau <code>cases</code>, à la valeur <code>secret</code>.
       Avec <code>indexOf</code>, trouve la <b>position</b> de <code>secret</code> dans <code>cases</code> : le poisson nagera jusqu'à cette case.`,
       decortiquer: [
@@ -673,7 +721,213 @@ lettres.includes("c");       // true
         return `Le poisson est sur la case ${sim.frog.x}, mais secret (${env.secret}) est à la position ${attendu}.`;
       },
       bravo() {
-        return "🎉 push, map, filter, reduce, find, indexOf, sort : tu manipules les tableaux comme un pro, et le brochet n'a rien vu passer ! 🗂️🐟";
+        return "🎉 Localiser et trier, c'est acquis ! Dernier plongeon : le PROJET du banc 🐟";
+      },
+    },
+    {
+      titre: 'PROJET — Le sonar du banc',
+      lecon: `🐟 Le sonar du banc crache ses relevés bruts : des demi-cases, avec des valeurs
+      invalides au milieu (zéros, négatifs — un sonar, ça grésille). Ton travail : construire
+      un <b>pipeline de données</b> qui nettoie, convertit, résume — puis envoie le poisson
+      en tournée. C'est une chaîne : <code>filter</code> → <code>map</code> →
+      <code>reduce</code>, chaque étape nourrissant la suivante.
+      <br><br>💼 <b>Dans une vraie appli :</b> ce pipeline est LE geste quotidien du développeur :
+      les données arrivent sales (API, capteurs, saisies), on les <b>filtre</b>, on les
+      <b>transforme</b> pour l'affichage, on les <b>résume</b> pour le récapitulatif.
+      Ce projet rassemble <b>tout le monde 5</b> : filter, map, reduce, length et le parcours.`,
+      objectif: `Construis le pipeline : <code>valides</code> = les relevés <b>&gt; 0</b>
+      (<code>filter</code>) ; <code>casesAVisiter</code> = chaque relevé <b>× 2</b>
+      (<code>map</code>, les relevés sont en demi-cases) ; <code>total</code> = la somme des
+      cases (<code>reduce</code>). Puis visite chaque case avec <code>nageA(...)</code> —
+      le poisson gobera toutes les crevettes 🦐.`,
+      decortiquer: [
+        {
+          titre: 'Le pipeline de données',
+          code: `// Des données brutes à l'action, en chaîne :
+const brutes = [1, -2, 3];
+const valides = brutes.filter(n => n > 0);   // [1, 3]
+const cases = valides.map(n => n * 2);       // [2, 6]
+const total = cases.reduce((a, c) => a + c, 0); // 8
+// Chaque étape produit un NOUVEAU tableau :
+// les brutes restent intactes, on peut tout rejouer.`,
+        },
+        {
+          titre: "L'ordre du pipeline compte",
+          code: `// Filtrer PUIS transformer : on ne transforme que l'utile.
+brutes.filter(n => n > 0).map(n => n * 2)   // ✓
+
+// Transformer puis filtrer : -2 devient -4… et le test
+// « > 0 » ne veut plus dire la même chose !
+brutes.map(n => n * 2).filter(n => n > 0)   // piège`,
+        },
+      ],
+      exos: [
+        {
+          type: 'predire',
+          enonce: `Que donne <code>[1, -2, 2].filter(x =&gt; x &gt; 0).map(x =&gt; x * 2)</code> ?`,
+          options: ['[2, 4]', '[2, -4, 4]', '[1, 2]'],
+          bonne: 0,
+          explication:
+            'filter garde [1, 2], puis map double : [2, 4]. Le pipeline se lit de gauche à droite.',
+        },
+        {
+          type: 'refactoriser',
+          enonce: `Cette boucle mélange filtrage et transformation. Réécris-la en pipeline
+          <code>filter</code> + <code>map</code> chaînés, sans boucle <code>for</code>
+          (même résultat : <code>[50, 40]</code>).`,
+          env: { vals: [2, 5, 4] },
+          codeInitial:
+            'let grands = [];\nfor (const n of vals) {\n  if (n > 3) {\n    grands.push(n * 10);\n  }\n}',
+          solution: 'let grands = vals.filter(n => n > 3).map(n => n * 10);',
+          extract: ['grands'],
+          verifie: (v, code) => {
+            if (!/\.filter\s*\(/.test(code)) return 'Le test « > 3 » devient un filter.';
+            if (!/\.map\s*\(/.test(code)) return 'La transformation « × 10 » devient un map.';
+            if (/\bfor\b/.test(code)) return 'Plus de boucle for : le pipeline fait tout.';
+            if (JSON.stringify(v.grands) !== '[50,40]')
+              return 'Le comportement a changé ! grands doit valoir [50, 40].';
+            return true;
+          },
+          indice: 'let grands = vals.filter(n => n > 3).map(n => n * 10);',
+        },
+        {
+          type: 'lire',
+          enonce: `Lis le bulletin du banc <b>en entier</b>, puis remplace les trois
+          <code>___</code> : le test qui écarte les pesées nulles, le point de départ de
+          l'accumulateur, et la variable affichée.`,
+          codeInitial: `// ── Le bulletin du banc ──────────────────
+const pesees = [3, 0, 5, 2];
+
+// On écarte les pesées nulles
+const bonnes = pesees.filter(p => p ___ 0);
+
+// Poids total du banc
+const totalPoids = bonnes.reduce((acc, p) => acc + p, ___);
+
+// La plus grosse prise (reduce peut AUSSI faire ça !)
+const grosse = bonnes.reduce((m, p) => (p > m ? p : m), 0);
+
+parle(___);   // affiche le poids total`,
+          solution: `const pesees = [3, 0, 5, 2];
+const bonnes = pesees.filter(p => p > 0);
+const totalPoids = bonnes.reduce((acc, p) => acc + p, 0);
+const grosse = bonnes.reduce((m, p) => (p > m ? p : m), 0);
+parle(totalPoids);`,
+          extract: ['bonnes', 'totalPoids', 'grosse'],
+          verifie: (v, code) => {
+            if (!Array.isArray(v.bonnes) || v.bonnes.length !== 3)
+              return 'bonnes doit garder [3, 5, 2] : le test est p > 0.';
+            if (v.totalPoids !== 10) return "totalPoids doit valoir 10 : l'accumulateur part de 0.";
+            if (v.grosse !== 5) return 'grosse doit valoir 5 (la plus grosse pesée).';
+            if (!/parle\s*\(\s*totalPoids\s*\)/.test(code))
+              return 'Le dernier trou : affiche totalPoids avec parle(totalPoids).';
+            return true;
+          },
+          indice:
+            "Trous dans l'ordre : > (strictement positif), 0 (départ de l'accumulateur), totalPoids.",
+        },
+        {
+          type: 'predire',
+          enonce: `Après <code>const cases = valides.map(r =&gt; r * 2);</code>, que devient
+          <code>valides</code> ?`,
+          options: ['il est doublé aussi', 'il reste intact', 'il est vidé'],
+          bonne: 1,
+          explication:
+            "map fabrique un NOUVEAU tableau : l'original n'est jamais modifié. C'est ce qui rend le pipeline rejouable et sûr.",
+        },
+      ],
+      codeInitial: `// ─── LE SONAR DU BANC ───────────────────────────────
+// releves : les relevés bruts du sonar, en DEMI-cases.
+// Certains sont invalides : zéro ou négatifs !
+
+// 1. VALIDER — garde seulement les relevés > 0
+let valides = releves;
+
+// 2. TRANSFORMER — demi-cases → cases (chacun × 2)
+let casesAVisiter = valides;
+
+// 3. RÉSUMER — la distance totale (somme des cases)
+let total = 0;
+
+// 4. AGIR — visite chaque case du banc
+for (const c of casesAVisiter) {
+  nageA(c);
+}
+`,
+      indice:
+        'Étape 1 : releves.filter(r => r > 0). Étape 2 : valides.map(r => r * 2). Étape 3 : casesAVisiter.reduce((acc, c) => acc + c, 0). La boucle de visite est déjà écrite.',
+      solution: `// 1. VALIDER
+let valides = releves.filter(r => r > 0);
+
+// 2. TRANSFORMER
+let casesAVisiter = valides.map(r => r * 2);
+
+// 3. RÉSUMER
+let total = casesAVisiter.reduce((acc, c) => acc + c, 0);
+
+// 4. AGIR
+for (const c of casesAVisiter) {
+  nageA(c);
+}`,
+      requis: [
+        { re: /\.filter\s*\(/, msg: 'Étape 1 : écarte les relevés invalides avec filter !' },
+        { re: /\.map\s*\(/, msg: 'Étape 2 : convertis les demi-cases avec map !' },
+        { re: /\.reduce\s*\(/, msg: 'Étape 3 : additionne avec reduce !' },
+      ],
+      scenarios: [
+        {
+          label: 'releves [1, -2, 3, 0, 2] → cases 2, 6, 4',
+          env: { releves: [1, -2, 3, 0, 2] },
+          etang: etang(8, 1, 0, 0, [
+            [0, 0],
+            [2, 0, 'mouche'],
+            [6, 0, 'mouche'],
+            [4, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'releves [2, 0, 1] → cases 4, 2',
+          env: { releves: [2, 0, 1] },
+          etang: etang(6, 1, 0, 0, [
+            [0, 0],
+            [4, 0, 'mouche'],
+            [2, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'releves [-1, 4] → case 8',
+          env: { releves: [-1, 4] },
+          etang: etang(10, 1, 0, 0, [
+            [0, 0],
+            [8, 0, 'mouche'],
+          ]),
+        },
+      ],
+      api(sim) {
+        return { nageA: x => allerA(sim, x, 0) };
+      },
+      extract: ['valides', 'casesAVisiter', 'total'],
+      check(sim, v, env) {
+        const valides = env.releves.filter(r => r > 0);
+        const attendues = valides.map(r => r * 2);
+        const totalAttendu = attendues.reduce((a, c) => a + c, 0);
+        if (!Array.isArray(v.valides) || JSON.stringify(v.valides) !== JSON.stringify(valides))
+          return `valides devrait valoir [${valides.join(', ')}] : filtre les relevés > 0.`;
+        if (
+          !Array.isArray(v.casesAVisiter) ||
+          JSON.stringify(v.casesAVisiter) !== JSON.stringify(attendues)
+        )
+          return `casesAVisiter devrait valoir [${attendues.join(', ')}] : chaque relevé × 2.`;
+        if (v.total !== totalAttendu)
+          return `total devrait valoir ${totalAttendu} (la somme des cases, via reduce).`;
+        if (sim.mangees !== attendues.length)
+          return `${sim.mangees} crevette(s) gobée(s) sur ${attendues.length} : visite chaque case du pipeline.`;
+        return true;
+      },
+      bravo(v) {
+        return `🐟🏅 Pipeline impeccable : ${v.valides.length} relevés retenus, ${v.total} cases
+        parcourues au total ! Filtrer → transformer → résumer, c'est le trio qu'on retrouve dans
+        tous les traitements de données du monde réel. Fin du monde des tableaux 🗂️`;
       },
     },
   ],

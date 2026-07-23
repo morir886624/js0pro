@@ -10,6 +10,25 @@ export default {
   mascotte: grenouille(
     "Remettre l'étang en ordre ! La grenouille compare, échange et trie les nénuphars comme un vrai algorithme de tri.",
   ),
+  memo: `
+    <h3>Comparer puis échanger</h3>
+    <pre>if (b &lt; a) {
+  const temp = a;
+  a = b;
+  b = temp;
+}</pre>
+    <h3>Le tri à bulles</h3>
+    <pre>for (let i = 0; i &lt; t.length; i++) {
+  for (let j = 0; j &lt; t.length - 1; j++) {
+    if (t[j + 1] &lt; t[j]) { /* échanger */ }
+  }
+}</pre>
+    <h3>La variable temporaire</h3>
+    <p>Sans variable temporaire, la première valeur écrase la seconde avant qu'on ait pu la sauvegarder.
+    <code>temp</code> sert de petit coffre-fort pendant l'échange.</p>
+    <h3>Pièges classiques</h3>
+    <p>On compare toujours des voisins dans le bon ordre. Et pour trier, il faut répéter la passe plusieurs fois,
+    pas seulement une fois.</p>`,
   niveaux: [
     {
       titre: 'Comparer et échanger',
@@ -447,6 +466,165 @@ for (let i = 0; i < t.length - 1; i++) {
       },
       bravo() {
         return "🎉 Comparer, échanger, trier, vérifier : les algorithmes de tri n'ont plus de secret ! 📊🐸";
+      },
+    },
+    {
+      titre: 'PROJET — Le marché bien rangé',
+      lecon: `📖 Le tri à bulles est une chorégraphie très simple : on compare deux voisins,
+      on les échange s'ils sont dans le mauvais ordre, puis on recommence jusqu'à ce que tout soit rangé.
+      Une variable temporaire garde la valeur en sécurité pendant l'échange.
+      <br><br>💼 <b>Dans une vraie appli :</b> classer des prix, ordonner des dates, ranger des tâches
+      ou préparer une liste avant de la chercher plus vite : le tri est partout.
+      Ce projet rassemble <b>tout le monde 4</b> : comparaison, échange, boucles imbriquées et tri à bulles.`,
+      objectif: `Trie le tableau <code>valeurs</code> dans l'ordre croissant, puis fais en sorte que
+      <code>position</code> contienne l'index de <code>cible</code>. La grenouille sautera alors sur la bonne case.
+      Si plusieurs valeurs sont égales, garde la première occurrence.`,
+      decortiquer: [
+        {
+          titre: 'Échanger deux voisins',
+          code: `let a = 7, b = 3;
+if (b < a) {
+  const temp = a;
+  a = b;
+  b = temp;
+}
+// a contient la plus petite valeur`,
+        },
+        {
+          titre: 'Passer plusieurs fois sur le tableau',
+          code: `for (let i = 0; i < valeurs.length; i++) {
+  for (let j = 0; j < valeurs.length - 1; j++) {
+    if (valeurs[j + 1] < valeurs[j]) {
+      const temp = valeurs[j];
+      valeurs[j] = valeurs[j + 1];
+      valeurs[j + 1] = temp;
+    }
+  }
+}
+// plusieurs passes = tableau trié`,
+        },
+      ],
+      exos: [
+        {
+          type: 'predire',
+          enonce: `Après <code>if (b &lt; a) { const temp = a; a = b; b = temp; }</code>,
+          que contient <code>a</code> ?`,
+          options: ['la plus petite valeur', 'la plus grande valeur'],
+          bonne: 0,
+          explication:
+            "L'échange place la plus petite des deux valeurs dans a, la plus grande dans b.",
+        },
+        {
+          type: 'refactoriser',
+          enonce: `Ce code fait le même échange deux fois. Simplifie-le en un seul échange propre,
+          sans changer le résultat (<code>a</code> doit finir à <b>3</b> et <code>b</code> à <b>7</b>).`,
+          extract: ['a', 'b'],
+          codeInitial:
+            'let a = 7, b = 3;\nif (b < a) { const temp = a; a = b; b = temp; }\nif (b < a) { const temp = a; a = b; b = temp; }',
+          solution: 'let a = 7, b = 3;\nif (b < a) { const temp = a; a = b; b = temp; }',
+          verifie: (v, code) => {
+            if ((code.match(/if \(b < a\)/g) || []).length !== 1)
+              return 'Un seul échange suffit : supprime le doublon.';
+            if (v.a !== 3 || v.b !== 7)
+              return 'Le résultat doit rester identique : a = 3 et b = 7.';
+            return true;
+          },
+          indice: 'Un seul if (b < a) avec une variable temp.',
+        },
+        {
+          type: 'lire',
+          enonce: `Lis le tri à bulles <b>en entier</b>, puis complète les trois trous.`,
+          extract: ['valeurs'],
+          codeInitial: `let valeurs = [7, 3, 5];
+for (let i = 0; i < valeurs.length; i++) {
+  for (let j = 0; j < valeurs.length - 1; j++) {
+    if (valeurs[j + 1] < valeurs[j]) {
+      const temp = valeurs[j];
+      valeurs[j] = valeurs[j + 1];
+      valeurs[j + 1] = ___;
+    }
+  }
+}
+`,
+          solution: `let valeurs = [7, 3, 5];
+for (let i = 0; i < valeurs.length; i++) {
+  for (let j = 0; j < valeurs.length - 1; j++) {
+    if (valeurs[j + 1] < valeurs[j]) {
+      const temp = valeurs[j];
+      valeurs[j] = valeurs[j + 1];
+      valeurs[j + 1] = temp;
+    }
+  }
+}
+`,
+          verifie: v =>
+            (v.valeurs[0] === 3 && v.valeurs[1] === 5 && v.valeurs[2] === 7) ||
+            'Le tableau doit être trié en ordre croissant.',
+          indice: 'temp, puis plusieurs passes sur le tableau.',
+        },
+        {
+          type: 'predire',
+          enonce: `Un tri à bulles ne compare qu'avec… ?`,
+          options: ['les voisins', 'le premier et le dernier élément'],
+          bonne: 0,
+          explication:
+            'Chaque passe compare les éléments voisins pour faire remonter les plus petits.',
+        },
+      ],
+      codeInitial:
+        "// Trie le tableau valeurs, puis place position sur l'index de cible.\n\nlet position = -1;\n",
+      indice:
+        'Deux boucles imbriquées, compare valeurs[j + 1] à valeurs[j], échange avec temp, puis position = valeurs.indexOf(cible).',
+      solution: `for (let i = 0; i < valeurs.length; i++) {
+  for (let j = 0; j < valeurs.length - 1; j++) {
+    if (valeurs[j + 1] < valeurs[j]) {
+      const temp = valeurs[j];
+      valeurs[j] = valeurs[j + 1];
+      valeurs[j + 1] = temp;
+    }
+  }
+}
+
+let position = valeurs.indexOf(cible);`,
+      requis: [
+        { re: /\bfor\b/, msg: 'Le tri à bulles a besoin de boucles !' },
+        { re: /temp/, msg: 'Conserve la valeur intermédiaire avec temp !' },
+        { re: /valeurs\s*\[/, msg: 'Manipule le tableau valeurs directement !' },
+      ],
+      scenarios: [
+        {
+          label: 'trier 7, 3, 5',
+          env: { valeurs: [7, 3, 5], depart: [7, 3, 5], cible: 5 },
+          etang: etang(5, 1, 0, 0, [
+            [0, 0],
+            [1, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'trier 9, 1, 4, 6',
+          env: { valeurs: [9, 1, 4, 6], depart: [9, 1, 4, 6], cible: 9 },
+          etang: etang(7, 1, 0, 0, [
+            [0, 0],
+            [3, 0, 'mouche'],
+          ]),
+        },
+      ],
+      extract: ['position'],
+      after(v, sim, env) {
+        const attendu = env.depart
+          .slice()
+          .sort((a, b) => a - b)
+          .indexOf(env.cible);
+        if (v.position !== attendu)
+          return `Après le tri, la cible ${env.cible} devrait être à l'index ${attendu}, mais position vaut ${v.position}.`;
+        allerA(sim, v.position, 0);
+      },
+      check(sim) {
+        if (sim.mangees > 0) return true;
+        return "Le tri n'a pas encore mené la grenouille à la bonne case.";
+      },
+      bravo() {
+        return '🎉 Comparer, échanger et répéter : le tri à bulles est maintenant sous ton contrôle ! 📊🐸';
       },
     },
   ],

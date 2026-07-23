@@ -1,5 +1,5 @@
 // Monde 6 (piste js). Déplacé depuis l'ancien src/levels.js — contenu inchangé.
-import { etang, allerA } from '../_helpers.js';
+import { etang, allerA, echapper } from '../_helpers.js';
 
 export default {
   id: 6,
@@ -19,13 +19,40 @@ export default {
     msgChute: x =>
       `💦 Splash ! La chouette a plongé dans l'eau (case ${x}). Elle ne peut se percher que sur les nénuphars !`,
   },
+  memo: `
+    <h3>Créer et lire</h3>
+    <pre>const o = { nom: "Zoe", pos: { x: 1, y: 2 } };
+o.nom                     // lire ; o.nom = "Ada" modifie
+o.pos.x                   // imbriqué : un point par niveau
+const { x, y } = o.pos;   // destructuring : 2 variables d'un coup</pre>
+    <h3>Méthodes</h3>
+    <pre>const compteur = {
+  n: 0,
+  ajouter() { this.n = this.n + 1; }   // this = l'objet lui-même
+};
+compteur.ajouter();</pre>
+    <h3>Explorer et copier</h3>
+    <pre>Object.keys(o)      // les noms      ["nom", "pos"]
+Object.values(o)    // les valeurs
+Object.entries(o)   // les paires [clé, valeur]
+const copie = { ...o, vu: true };   // spread : copie + ajout</pre>
+    <h3>Lire sans planter</h3>
+    <pre>o.tresor?.x         // undefined si absent (pas d'erreur)
+o.tresor?.x ?? 1    // idem, avec valeur de secours</pre>
+    <h3>Pièges classiques</h3>
+    <p>Dans un objet c'est <code>nom: valeur</code> (deux-points, pas <code>=</code>).
+    Sans <code>this.</code>, une méthode ne voit pas les propriétés de son objet.</p>`,
   niveaux: [
     {
       titre: 'Lire des propriétés',
       lecon: `📖 Un <b>objet</b> regroupe plusieurs valeurs nommées (des <b>propriétés</b>) :
       <code>let heros = { nom: "Minerve", age: 5 };</code>
       On lit une propriété avec un point : <code>heros.nom</code> → "Minerve".
-      Parfait pour décrire une chose entière avec une seule variable !`,
+      Parfait pour décrire une chose entière avec une seule variable !
+      <br><br>💼 <b>Dans une vraie appli :</b> tout ce qui vient d'un serveur est un objet —
+      <code>utilisateur.pseudo</code>, <code>produit.prix</code>, <code>meteo.temperature</code>.
+      Lire des propriétés est probablement le geste que tu feras le plus souvent
+      de toute ta vie de développeur.`,
       objectif: `L'objet <code>cle</code> contient la position de la clé 🗝️ : <code>{ x: ..., y: ... }</code>.
       Lis ses propriétés pour remplir les variables <code>x</code> et <code>y</code>.`,
       decortiquer: [
@@ -116,7 +143,10 @@ heros.age    // 5`,
       lecon: `📖 On crée un objet avec des <b>accolades</b> et des paires <code>nom: valeur</code> :
       <code>let point = { x: 2, y: 7 };</code>
       Chaque propriété est séparée par une virgule.
-      On peut aussi modifier après coup : <code>point.x = 3;</code>`,
+      On peut aussi modifier après coup : <code>point.x = 3;</code>
+      <br><br>💼 <b>Dans une vraie appli :</b> à chaque formulaire envoyé, ton code fabrique un
+      objet : <code>{ email: champEmail, mdp: champMdp }</code>. Les objets sont le format
+      dans lequel les applications pensent, stockent et échangent leurs données (le fameux JSON !).`,
       objectif: `La clé 🗝️ est sur la case <b>(5, 1)</b>. Crée un objet <code>cible</code>
       avec les deux propriétés <code>x</code> et <code>y</code> qui donnent cette position.`,
       decortiquer: [
@@ -198,7 +228,10 @@ point.x = 3;                  // on peut modifier après coup
       lecon: `📖 Une propriété peut elle-même être un <b>objet</b> : on parle d'objets <b>imbriqués</b>.
       <code>let heros = { sac: { or: 10 } };</code>
       Pour descendre jusqu'à la valeur, on <b>enchaîne les points</b> :
-      <code>heros.sac.or</code> → 10. Autant de points que de niveaux à traverser !`,
+      <code>heros.sac.or</code> → 10. Autant de points que de niveaux à traverser !
+      <br><br>💼 <b>Dans une vraie appli :</b> les données réelles sont profondes :
+      <code>commande.client.adresse.ville</code>, <code>reponse.data.articles[0].titre</code>.
+      Savoir descendre dans un objet imbriqué, c'est savoir lire n'importe quelle réponse d'API.`,
       objectif: `L'objet <code>carte</code> cache la clé 🗝️ dans un sous-objet <code>tresor</code> :
       <code>{ tresor: { x: ..., y: ... } }</code>. Descends jusqu'à <code>carte.tresor.x</code>
       et <code>carte.tresor.y</code> pour remplir <code>x</code> et <code>y</code>.`,
@@ -294,7 +327,11 @@ heros.sac.or     // 10  (un point par niveau à traverser)`,
       lecon: `📖 Une propriété peut être une fonction : c'est une <b>méthode</b>.
       À l'intérieur, <code>this</code> désigne <b>l'objet lui-même</b> :
       <code>let compteur = { n: 0, ajouter() { this.n = this.n + 1; } };</code>
-      <code>compteur.ajouter();</code> → compteur.n vaut 1.`,
+      <code>compteur.ajouter();</code> → compteur.n vaut 1.
+      <br><br>💼 <b>Dans une vraie appli :</b> les objets utiles <b>savent faire des choses</b> :
+      <code>panier.ajouter(article)</code>, <code>lecteur.play()</code>,
+      <code>compte.debiter(50)</code>. Regrouper les données ET les actions qui les
+      manipulent, c'est le premier pas vers les classes (monde 8 !).`,
       objectif: `Complète la méthode <code>plane(n)</code> : elle doit <b>ajouter n</b> à <code>this.position</code>.
       Après <code>plane(2)</code> et <code>plane(3)</code>, la chouette sera sur la case 5 — la clé 🗝️ !`,
       decortiquer: [
@@ -383,7 +420,11 @@ compteur.ajouter();   // compteur.n vaut 1`,
       lecon: `📖 Le <b>destructuring</b> extrait plusieurs propriétés d'un coup :
       <code>const { x, y } = point;</code>
       crée les variables <code>x</code> et <code>y</code> à partir de <code>point.x</code> et <code>point.y</code>.
-      Une ligne au lieu de deux — les pros ne font plus autrement !`,
+      Une ligne au lieu de deux — les pros ne font plus autrement !
+      <br><br>💼 <b>Dans une vraie appli :</b> tu le verras partout dès la première ligne d'un
+      vrai projet : <code>const { useState } = React;</code>,
+      <code>function Carte({ titre, image })</code>… Le destructuring est devenu la façon
+      standard de recevoir des données en JavaScript moderne.`,
       objectif: `L'objet <code>point</code> contient la position de la clé 🗝️.
       Extrais <code>x</code> et <code>y</code> en <b>une seule ligne</b> grâce au destructuring.`,
       decortiquer: [
@@ -480,7 +521,11 @@ const { x, y } = point;   // crée x (3) et y (7) en une ligne
       <code>Object.keys(obj)</code> → les noms des propriétés ;
       <code>Object.values(obj)</code> → leurs valeurs ;
       <code>Object.entries(obj)</code> → des paires <code>[clé, valeur]</code>.
-      On peut alors les parcourir avec une boucle !`,
+      On peut alors les parcourir avec une boucle !
+      <br><br>💼 <b>Dans une vraie appli :</b> parfois on ne connaît pas les noms des propriétés
+      à l'avance — un fichier de traductions, des réglages utilisateur, des statistiques par
+      pays. <code>Object.keys/values/entries</code> transforment l'objet en tableau…
+      et tout le monde 5 (map, filter, reduce) redevient disponible !`,
       objectif: `L'objet <code>inventaire</code> contient plusieurs propriétés. La clé 🗝️ se trouve sur la case
       égale au <b>nombre de propriétés</b> de l'objet. Calcule-le avec <code>Object.keys(...).length</code>.`,
       decortiquer: [
@@ -582,7 +627,12 @@ Object.keys(perso).length;   // 3 (nombre de propriétés)`,
       lecon: `📖 Deux outils modernes pour les objets :
       le <b>spread</b> <code>{ ...a, b: 2 }</code> copie les propriétés de <code>a</code> et en ajoute ;
       le <b>chaînage optionnel</b> <code>obj?.prop</code> lit une propriété <b>sans planter</b> si <code>obj</code> est absent
-      (il renvoie <code>undefined</code>). Combiné à <code>??</code>, on fournit une valeur de secours.`,
+      (il renvoie <code>undefined</code>). Combiné à <code>??</code>, on fournit une valeur de secours.
+      <br><br>💼 <b>Dans une vraie appli :</b> « Cannot read properties of undefined » est
+      probablement l'erreur JavaScript la plus vue au monde — un profil sans photo, une
+      commande sans adresse… <code>?.</code> la neutralise, et le spread
+      (<code>{ ...ancien, vu: true }</code>) met à jour sans casser l'original, le réflexe
+      central en React.`,
       objectif: `L'objet <code>carte</code> a <b>parfois</b> un <code>tresor</code> avec une position <code>x</code>, parfois non.
       Lis <code>carte.tresor?.x</code> sans planter, et prends la case <code>1</code> par défaut (avec <code>??</code>) s'il n'y a pas de trésor.`,
       decortiquer: [
@@ -674,7 +724,203 @@ vide.stats?.force ?? 0;   // 0 (valeur de secours)`,
         return `La chouette est sur la case ${sim.frog.x}, mais la clé est sur la case ${attendu}.`;
       },
       bravo() {
-        return '🎉 Propriétés, méthodes, this, destructuring, Object.keys, spread et ?. : les objets sont à toi, dit la sage chouette ! 🧩🦉';
+        return "🎉 Spread et ?. maîtrisés ! La sage chouette t'attend pour le PROJET final 🦉";
+      },
+    },
+    {
+      titre: 'PROJET — Le grimoire de la chouette',
+      lecon: `🦉 Chaque nuit, la chouette reçoit une <b>mission</b> : un objet avec un nom et,
+      parfois, un perchoir de destination — parfois pas (les grimoires anciens sont
+      incomplets…). Ton programme doit extraire proprement, lire <b>sans jamais planter</b>,
+      et archiver une fiche de mission complète sans abîmer l'originale.
+      <br><br>💼 <b>Dans une vraie appli :</b> c'est le quotidien du travail avec une API :
+      un objet arrive, potentiellement incomplet ; on en extrait ce qu'on attend
+      (destructuring), on lit le reste défensivement (<code>?.</code> + <code>??</code>),
+      et on produit une nouvelle version enrichie sans modifier l'entrée (spread).
+      Ce projet rassemble <b>tout le monde 6</b> : propriétés, imbrication, destructuring,
+      lecture prudente et copie.`,
+      objectif: `Trois étapes : extrais <code>nom</code> de la mission par
+      <b>destructuring</b> ; calcule <code>x</code> et <code>y</code> depuis
+      <code>mission.perchoir</code> avec <code>?.</code> et <code>??</code> (défaut :
+      la case <b>(1, 0)</b>) ; archive <code>fiche</code> = une <b>copie</b> de la mission
+      (spread) complétée par <code>prete: true</code>. La chouette planera vers (x, y) 🗝️.`,
+      decortiquer: [
+        {
+          titre: 'Lire des données incomplètes',
+          code: `const mission = { nom: "Brume" };   // pas de perchoir !
+
+mission.perchoir.x          // ❌ PLANTE
+mission.perchoir?.x         // undefined, sans planter
+mission.perchoir?.x ?? 1    // 1 : la valeur de secours
+// Le duo ?. + ?? lit N'IMPORTE QUEL objet sans risque.`,
+        },
+        {
+          titre: "Enrichir sans abîmer l'original",
+          code: `const brute = { nom: "Brume", niveau: 2 };
+const fiche = { ...brute, prete: true };
+// fiche : { nom: "Brume", niveau: 2, prete: true }
+// brute n'a PAS changé : on peut la relire, la rejouer,
+// la comparer — c'est la base des mises à jour sûres.`,
+        },
+      ],
+      exos: [
+        {
+          type: 'predire',
+          enonce: `<code>const m = { nom: "A" };</code> — que vaut <code>m.perchoir?.x</code> ?`,
+          options: ['une erreur (plantage)', 'undefined', '0'],
+          bonne: 1,
+          explication:
+            "m.perchoir est absent : ?. s'arrête proprement et renvoie undefined au lieu de planter.",
+        },
+        {
+          type: 'refactoriser',
+          enonce: `Ce code marche mais date d'un autre âge : extraction ligne à ligne et
+          <code>if</code> défensif. Réécris-le avec un <b>destructuring</b> pour
+          <code>nom</code> et <code>pv</code>, et <code>?.</code> + <code>??</code> pour
+          <code>force</code> (mêmes résultats : "Zoe", 100, 0).`,
+          env: { perso: { nom: 'Zoe', pv: 100 } },
+          codeInitial:
+            'let nom = perso.nom;\nlet pv = perso.pv;\nlet force = 0;\nif (perso.stats && perso.stats.force) {\n  force = perso.stats.force;\n}',
+          solution: 'const { nom, pv } = perso;\nlet force = perso.stats?.force ?? 0;',
+          extract: ['nom', 'pv', 'force'],
+          verifie: (v, code) => {
+            if (!/(const|let)\s*\{/.test(code))
+              return 'Extrais nom et pv en une ligne : const { nom, pv } = perso;';
+            if (!/\?\./.test(code)) return 'Lis les stats sans if, avec le chaînage optionnel ?.';
+            if (/\bif\s*\(/.test(code)) return 'Plus de if : ?. et ?? suffisent.';
+            if (v.nom !== 'Zoe' || v.pv !== 100 || v.force !== 0)
+              return 'Le comportement a changé ! Attendu : nom "Zoe", pv 100, force 0.';
+            return true;
+          },
+          indice: 'const { nom, pv } = perso; let force = perso.stats?.force ?? 0;',
+        },
+        {
+          type: 'lire',
+          enonce: `Lis la fiche de vol <b>en entier</b>, puis remplace les trois <code>___</code> :
+          l'opérateur de copie, la méthode qui liste les propriétés, et l'opérateur de secours.`,
+          codeInitial: `// ── La fiche de vol ──────────────────────
+const base = { espece: "chouette hulotte", envergure: 95 };
+
+// La fiche complète : une COPIE de base + le surnom
+const fiche = { ___base, surnom: "Minerve" };
+
+// Combien de renseignements sur la fiche ?
+const nb = Object.___(fiche).length;
+
+// Le cri, pas encore renseigné : "?" par défaut
+const cri = fiche.cri ___ "?";
+parle(fiche.surnom + " : " + nb + " infos");`,
+          solution: `const base = { espece: "chouette hulotte", envergure: 95 };
+const fiche = { ...base, surnom: "Minerve" };
+const nb = Object.keys(fiche).length;
+const cri = fiche.cri ?? "?";
+parle(fiche.surnom + " : " + nb + " infos");`,
+          extract: ['fiche', 'nb', 'cri'],
+          verifie: v => {
+            if (!v.fiche || v.fiche.surnom !== 'Minerve' || v.fiche.espece !== 'chouette hulotte')
+              return 'fiche doit copier base (spread ...) et ajouter le surnom.';
+            if (v.nb !== 3) return 'La fiche a 3 propriétés : Object.keys(fiche).length.';
+            if (v.cri !== '?') return 'fiche.cri est absent : ?? "?" fournit le secours.';
+            return true;
+          },
+          indice: "Trous dans l'ordre : ... (spread), keys, ?? (coalescence).",
+        },
+        {
+          type: 'predire',
+          enonce: `<code>const sac = { n: 2, prendre() { this.n = this.n + 1; } };
+          sac.prendre();</code> — que vaut <code>sac.n</code> ?`,
+          options: ['2', '3', 'undefined'],
+          bonne: 1,
+          explication:
+            "Dans la méthode, this désigne l'objet sac : this.n passe de 2 à 3. Les objets portent leurs données ET leurs actions.",
+        },
+      ],
+      codeInitial: `// ─── LE GRIMOIRE DE LA CHOUETTE ─────────────────────
+// mission : { nom, perchoir? } — le perchoir manque
+// parfois ! Perchoir par défaut : la case (1, 0).
+
+// 1. EXTRAIRE — le nom, par destructuring
+let nom = "";
+
+// 2. LIRE PRUDEMMENT — x et y du perchoir
+//    (?. et ?? : aucun plantage possible)
+let x = mission.perchoir.x;
+let y = mission.perchoir.y;
+
+// 3. ARCHIVER — fiche : copie de mission (spread)
+//    complétée par prete: true
+let fiche = mission;
+`,
+      indice:
+        'Étape 1 : const { nom } = mission;. Étape 2 : mission.perchoir?.x ?? 1 et mission.perchoir?.y ?? 0. Étape 3 : { ...mission, prete: true }.',
+      solution: `// 1. EXTRAIRE
+const { nom } = mission;
+
+// 2. LIRE PRUDEMMENT
+let x = mission.perchoir?.x ?? 1;
+let y = mission.perchoir?.y ?? 0;
+
+// 3. ARCHIVER
+let fiche = { ...mission, prete: true };`,
+      requis: [
+        { re: /(const|let)\s*\{/, msg: 'Étape 1 : extrais le nom par destructuring !' },
+        { re: /\?\./, msg: 'Étape 2 : lis le perchoir sans planter, avec ?. !' },
+        { re: /\?\?/, msg: 'Étape 2 : fournis la case par défaut avec ?? !' },
+        { re: /\.\.\./, msg: 'Étape 3 : copie la mission avec le spread { ...mission, … } !' },
+      ],
+      scenarios: [
+        {
+          label: 'mission complète, perchoir en (4, 2)',
+          env: { mission: { nom: 'Nuit claire', perchoir: { x: 4, y: 2 } } },
+          etang: etang(6, 4, 0, 0, [
+            [0, 0],
+            [4, 2, 'mouche'],
+          ]),
+        },
+        {
+          label: 'grimoire incomplet : pas de perchoir → (1, 0)',
+          env: { mission: { nom: 'Brume' } },
+          etang: etang(5, 2, 0, 0, [
+            [0, 0],
+            [1, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'perchoir en (2, 1)',
+          env: { mission: { nom: 'Pleine lune', perchoir: { x: 2, y: 1 } } },
+          etang: etang(5, 3, 0, 0, [
+            [0, 0],
+            [2, 1, 'mouche'],
+          ]),
+        },
+      ],
+      extract: ['nom', 'x', 'y', 'fiche'],
+      after(v, sim) {
+        if (typeof v.nom !== 'string' || v.nom.length === 0)
+          return 'nom doit contenir le nom de la mission (destructuring, étape 1).';
+        if (typeof v.x !== 'number' || typeof v.y !== 'number')
+          return 'x et y doivent être des nombres — pense au défaut ?? quand le perchoir manque.';
+        if (!v.fiche || typeof v.fiche !== 'object')
+          return 'fiche doit être un objet (la copie enrichie de mission).';
+        if (v.fiche.prete !== true) return 'La fiche doit porter prete: true (étape 3).';
+        allerA(sim, v.x, v.y);
+      },
+      check(sim, v, env) {
+        const xa = env.mission.perchoir?.x ?? 1;
+        const ya = env.mission.perchoir?.y ?? 0;
+        if (v.nom !== env.mission.nom)
+          return `nom devrait valoir "${env.mission.nom}" — extrais-le de la mission, sans le recopier en dur.`;
+        if (v.fiche.nom !== env.mission.nom)
+          return 'La fiche doit copier TOUTES les propriétés de la mission (spread), dont son nom.';
+        if (env.mission.perchoir === v.fiche.perchoir && v.fiche === env.mission)
+          return 'fiche doit être une COPIE ({ ...mission, … }), pas la mission elle-même !';
+        if (sim.mangees > 0) return true;
+        return `La chouette est en (${sim.frog.x},${sim.frog.y}), mais la clé est en (${xa},${ya}). Relis l'étape 2 (?? pour le défaut).`;
+      },
+      bravo(v) {
+        return `🦉🏅 Mission « ${echapper(v.nom)} » archivée ! Extraire, lire défensivement,
+        copier sans casser : tu sais maintenant manipuler les données comme elles arrivent
+        vraiment — incomplètes. Fin du monde des objets 🧩`;
       },
     },
   ],

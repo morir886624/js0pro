@@ -10,6 +10,22 @@ export default {
   mascotte: grenouille(
     "Le grand final : parcourir tout l'étang ligne par ligne, éviter les rochers et attraper toutes les mouches !",
   ),
+  memo: `
+    <h3>Deux boucles imbriquées</h3>
+    <pre>for (let y = 0; y &lt; grille.length; y++) {
+  for (let x = 0; x &lt; grille[y].length; x++) {
+    visiter(x, y);
+  }
+}</pre>
+    <h3>Lire une grille</h3>
+    <pre>grille[y][x]   // d'abord la ligne, puis la colonne
+if (grille[y][x] === "mouche") {
+  // agir
+}</pre>
+    <h3>Éviter les rochers</h3>
+    <p>On teste toujours la case avant d'agir. Dans une grille, l'ordre des index compte autant que la condition.</p>
+    <h3>Pièges classiques</h3>
+    <p>Inverser <code>x</code> et <code>y</code> change complètement la case visée. Une boucle seule ne suffit pas pour couvrir une grille.</p>`,
   niveaux: [
     {
       titre: 'Balayer toute la grille',
@@ -425,6 +441,166 @@ for (let i = 0; i < cible.y; i++) { bas(); }      // puis tout le vertical
       },
       bravo() {
         return '🏆 <b>Piste Algo terminée !</b> Séquences, accumulateurs, recherche, tri, récursivité, parcours… tu es officiellement un algorithmicien. Bravo, champion ! 🐸👑';
+      },
+    },
+    {
+      titre: 'PROJET — La carte complète',
+      lecon: `📖 Le dernier réflexe d'un algorithme de grille, c'est de lire <b>ligne par ligne</b>,
+      de tester la cellule avant d'agir, puis d'enchaîner les deux boucles jusqu'au bout.
+      Ici, la grenouille doit compter les mouches d'une carte plus grande sans se faire piéger par les rochers.
+      <br><br>💼 <b>Dans une vraie appli :</b> les jeux vidéo, les cartes interactives, les générateurs de terrain
+      et les automatisations de robot suivent tous cette logique : une grille, deux indices, une condition.
+      Ce projet rassemble <b>tout le monde 6</b> : boucles imbriquées, lecture de grille et condition.`,
+      objectif: `Balaye la grille <code>grille</code> avec deux boucles imbriquées, lis <code>grille[y][x]</code>
+      et compte les <b>"mouche"</b> dans <code>position</code>. La grenouille sautera ensuite sur la case de ce nombre.
+      Ne saute jamais sur un <b>"rocher"</b>.`,
+      decortiquer: [
+        {
+          titre: 'Lire ligne puis colonne',
+          code: `for (let y = 0; y < grille.length; y++) {
+  for (let x = 0; x < grille[y].length; x++) {
+    if (grille[y][x] === "mouche") {
+      position = position + 1;
+    }
+  }
+}
+// grille[y][x] : ligne d'abord, colonne ensuite`,
+        },
+        {
+          titre: "Tester avant d'agir",
+          code: `if (grille[y][x] === "mouche") {
+  sauteA(x, y);
+}
+// les rochers restent tranquilles`,
+        },
+      ],
+      exos: [
+        {
+          type: 'predire',
+          enonce: `Dans une grille, la case <code>(x, y)</code> se lit… ?`,
+          options: ['grille[x][y]', 'grille[y][x]', 'grille[x + y]'],
+          bonne: 1,
+          explication: "On lit d'abord la ligne (y), puis la colonne (x) : grille[y][x].",
+        },
+        {
+          type: 'bug',
+          enonce: `Les index sont inversés : <code>grille[x][y]</code>. Corrige pour compter correctement les mouches.`,
+          env: {
+            grille: [
+              ['mouche', 'rocher', 'vide'],
+              ['vide', 'mouche', 'mouche'],
+            ],
+          },
+          extract: ['position'],
+          codeInitial:
+            'let position = 0;\nfor (let y = 0; y < grille.length; y++) {\n  for (let x = 0; x < grille[y].length; x++) {\n    if (grille[x][y] === "mouche") position = position + 1;\n  }\n}',
+          solution:
+            'let position = 0;\nfor (let y = 0; y < grille.length; y++) {\n  for (let x = 0; x < grille[y].length; x++) {\n    if (grille[y][x] === "mouche") position = position + 1;\n  }\n}',
+          verifie: v =>
+            v.position === 3 ||
+            'Lis grille[y][x] dans le bon ordre : il faut compter les 3 mouches visibles.',
+          indice: "Remets les index dans l'ordre : grille[y][x].",
+        },
+        {
+          type: 'lire',
+          enonce: `Lis la carte <b>en entier</b>, puis complète les trois trous.`,
+          env: {
+            grille: [
+              ['mouche', 'vide', 'rocher'],
+              ['vide', 'mouche', 'mouche'],
+            ],
+          },
+          extract: ['position'],
+          codeInitial: `let position = 0;
+for (let y = 0; y < grille.length; y++) {
+  for (let x = 0; x < grille[y].length; x++) {
+    if (grille[y][x] === "mouche") {
+      position = position ___ 1;
+    }
+  }
+}
+`,
+          solution: `let position = 0;
+for (let y = 0; y < grille.length; y++) {
+  for (let x = 0; x < grille[y].length; x++) {
+    if (grille[y][x] === "mouche") {
+      position = position + 1;
+    }
+  }
+}
+`,
+          verifie: v => v.position === 3 || 'Compte chaque "mouche" avec + 1 pour obtenir 3.',
+          indice: 'position = position + 1;',
+        },
+        {
+          type: 'predire',
+          enonce: `Pourquoi faut-il tester <code>grille[y][x] === "mouche"</code> avant de sauter ?`,
+          options: ['pour éviter les rochers', 'pour aller plus vite sans regarder la grille'],
+          bonne: 0,
+          explication:
+            "On teste avant d'agir pour ne sauter que sur les mouches et laisser les rochers tranquilles.",
+        },
+      ],
+      codeInitial:
+        '// Balaye la grille et compte les mouches dans position.\n\nlet position = 0;\n',
+      indice:
+        'Deux boucles, grille[y][x], if (grille[y][x] === "mouche") { position = position + 1; }',
+      solution: `let position = 0;
+for (let y = 0; y < grille.length; y++) {
+  for (let x = 0; x < grille[y].length; x++) {
+    if (grille[y][x] === "mouche") {
+      position = position + 1;
+    }
+  }
+}`,
+      requis: [
+        { re: /\bfor\b/, msg: 'Il faut deux boucles pour balayer toute la grille !' },
+        { re: /grille\s*\[/, msg: 'Lis la grille avec grille[y][x] !' },
+        { re: /position/, msg: 'Compte les mouches dans position !' },
+      ],
+      scenarios: [
+        {
+          label: 'grille avec 3 mouches',
+          env: {
+            grille: [
+              ['mouche', 'rocher', 'vide'],
+              ['vide', 'mouche', 'vide'],
+              ['rocher', 'vide', 'mouche'],
+            ],
+          },
+          etang: etang(5, 1, 0, 0, [
+            [0, 0],
+            [3, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'grille avec 5 mouches',
+          env: {
+            grille: [
+              ['mouche', 'mouche', 'rocher'],
+              ['vide', 'mouche', 'mouche'],
+              ['mouche', 'vide', 'vide'],
+            ],
+          },
+          etang: etang(7, 1, 0, 0, [
+            [0, 0],
+            [5, 0, 'mouche'],
+          ]),
+        },
+      ],
+      extract: ['position'],
+      after(v, sim, env) {
+        const attendu = env.grille.flat().filter(c => c === 'mouche').length;
+        if (v.position !== attendu)
+          return `La grille contient ${attendu} mouches, mais position vaut ${v.position}.`;
+        allerA(sim, v.position, 0);
+      },
+      check(sim) {
+        if (sim.mangees > 0) return true;
+        return "La carte n'a pas encore été entièrement parcourue.";
+      },
+      bravo() {
+        return '🎉 Deux boucles, une grille, des conditions : tu sais maintenant parcourir une carte comme un pro ! 🗺️🐸';
       },
     },
   ],

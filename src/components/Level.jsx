@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { executerNiveau, etangAffiche, compterLignes } from '../engine.js';
 import { cleNiveau, prochainNiveau, themeDuMonde } from '../levels.js';
 import Lesson from './Lesson.jsx';
@@ -10,6 +10,13 @@ import Sections from './Sections.jsx';
 import Decortiquer from './Decortiquer.jsx';
 import Exercices from './Exercices.jsx';
 import TroisZones from './TroisZones.jsx';
+import Confettis from './Confettis.jsx';
+
+// L'utilisateur a demandé des animations réduites : on ne monte alors
+// même pas les décorations (confettis) — tout le reste est neutralisé
+// par le bloc prefers-reduced-motion de styles.css.
+const prefereReduit = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export default function Level({
   monde,
@@ -51,6 +58,9 @@ export default function Level({
   const [run, setRun] = useState(null); // { id, actions, resultat } → joué par <Pond>
   const [enAnimation, setEnAnimation] = useState(false);
   const [ligneErreur, setLigneErreur] = useState(null); // ligne surlignée dans l'éditeur
+  const [confettis, setConfettis] = useState(false); // 🎉 première réussite du dernier niveau du monde
+  const confettisTimer = useRef(null);
+  useEffect(() => () => clearTimeout(confettisTimer.current), []);
 
   // Étape courante (niveau enrichi) et bouton « passer au puzzle ».
   // On démarre sur le puzzle si le niveau est déjà réussi (pas de re-gating).
@@ -94,6 +104,13 @@ export default function Level({
       const defi = seuilDefi != null && lignes <= seuilDefi && aideRef.current < 2;
       const tempsMs = Date.now() - debutRef.current;
       dispatch({ type: 'REUSSI', etoiles, lignes, code, tempsMs, defi });
+
+      // Confettis discrets : première fois qu'on boucle le dernier niveau
+      // du monde (décoration pure, jamais si animations réduites).
+      if (niveauIdx === monde.niveaux.length - 1 && !niveauFait && !prefereReduit()) {
+        setConfettis(true);
+        confettisTimer.current = setTimeout(() => setConfettis(false), 2600);
+      }
 
       const bravo = niveau.bravo ? niveau.bravo(resultat.vars) : '🎉 Bravo ! Niveau réussi !';
       const etoilesHtml =
@@ -219,6 +236,7 @@ export default function Level({
         </div>
         <Feedback feedback={feedback} onSuivant={suivant} onCopierSolution={copierSolution} />
       </div>
+      {confettis && <Confettis />}
     </div>
   );
 

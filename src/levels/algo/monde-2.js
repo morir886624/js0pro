@@ -10,13 +10,32 @@ export default {
   mascotte: grenouille(
     'Compter, additionner, trouver le plus grand… La grenouille accumule les résultats case après case dans une variable-tirelire.',
   ),
+  memo: `
+    <h3>Le patron accumulateur</h3>
+    <pre>let acc = valeurDeDepart;      // 0 pour compter / sommer
+for (const x of tableau) {
+  // mise à jour de acc selon x
+}</pre>
+    <h3>Les quatre grands</h3>
+    <pre>COMPTER    if (test) compteur += 1;
+SOMMER     somme += x;
+MOYENNE    somme / nombre     // choisir le BON dénominateur !
+MAXIMUM    let max = t[0];
+           if (x > max) max = x;   // (< pour le minimum)</pre>
+    <h3>Pièges classiques</h3>
+    <p>Ne jamais remettre l'accumulateur à zéro <b>dans</b> la boucle.
+    Pour le maximum avec des négatifs : partir de <code>t[0]</code>, pas de 0.
+    Une moyenne se divise par le nombre d'éléments réellement retenus.</p>`,
   niveaux: [
     {
       titre: 'Le compteur',
       lecon: `📖 Pour <b>compter</b>, on utilise un <b>accumulateur</b> : une variable qui démarre à 0
       et qu'on augmente à chaque fois qu'on rencontre ce qu'on cherche :
       <code>let compteur = 0;</code> … puis dans une boucle :
-      <code>if (condition) { compteur = compteur + 1; }</code>`,
+      <code>if (condition) { compteur = compteur + 1; }</code>
+      <br><br>💼 <b>Dans une vraie appli :</b> « 3 messages non lus », « 12 résultats »,
+      « 254 j'aime » : chaque badge chiffré que tu vois à l'écran est un compteur qui a
+      parcouru une liste en comptant ce qui l'intéresse.`,
       objectif: `Le tableau <code>cases</code> décrit l'étang : chaque élément vaut <code>"mouche"</code> ou <code>"vide"</code>.
       Compte les mouches dans <code>compteur</code> — la vraie mouche attend sur la case de ce nombre !`,
       decortiquer: [
@@ -117,7 +136,10 @@ for (const c of ["mouche", "vide", "mouche"]) {
       et on lui <b>ajoute</b> chaque élément :
       <code>let somme = 0;</code>
       <code>for (const n of nombres) { somme += n; }</code>
-      (<code>somme += n</code> est le raccourci de <code>somme = somme + n</code>.)`,
+      (<code>somme += n</code> est le raccourci de <code>somme = somme + n</code>.)
+      <br><br>💼 <b>Dans une vraie appli :</b> le total du panier, la durée totale d'une
+      playlist, les dépenses du mois : dès qu'un chiffre « résume » une liste, une somme
+      a tourné quelque part. C'est l'accumulateur le plus utilisé au monde.`,
       objectif: `Le tableau <code>bonds</code> contient les longueurs des bonds prévus.
       Calcule leur <b>somme</b> : c'est la case exacte où la grenouille retombera — et où la mouche attend.`,
       decortiquer: [
@@ -210,7 +232,10 @@ for (const n of [2, 3, 1]) {
       lecon: `📖 La <b>moyenne</b> combine deux outils que tu connais :
       la <b>somme</b> de tous les éléments, divisée par leur <b>nombre</b> :
       <code>moyenne = somme / tableau.length</code>
-      C'est l'algorithme derrière toutes les moyennes de notes ! 📝`,
+      C'est l'algorithme derrière toutes les moyennes de notes ! 📝
+      <br><br>💼 <b>Dans une vraie appli :</b> les « ★★★★☆ 4,2 » d'une boutique, le temps
+      moyen de livraison, la note d'un film : autant de moyennes. Et le piège du métier est
+      toujours le même : diviser par le <b>bon</b> nombre (les avis reçus, pas les visiteurs !).`,
       objectif: `Le tableau <code>notes</code> contient les notes de saut de la grenouille.
       Calcule la <b>moyenne</b> : la mouche du jury attend sur cette case.`,
       decortiquer: [
@@ -307,7 +332,11 @@ let moyenne = somme / notes.length;  // 18 / 3 = 6`,
       lecon: `📖 Pour trouver le <b>plus grand élément</b>, l'accumulateur est un « record » :
       on part du premier élément, puis on compare chaque élément au record —
       s'il est plus grand, il devient le nouveau record :
-      <code>let max = t[0];</code> … <code>if (n &gt; max) { max = n; }</code>`,
+      <code>let max = t[0];</code> … <code>if (n &gt; max) { max = n; }</code>
+      <br><br>💼 <b>Dans une vraie appli :</b> le meilleur score du classement, le produit le
+      plus vendu, le pic de connexions de la journée — le patron « record à battre » les
+      trouve tous. Le même algorithme avec <code>&lt;</code> donne le minimum : prix le plus
+      bas, plus court chemin…`,
       objectif: `Le tableau <code>positions</code> contient des cases de l'étang.
       Trouve la <b>plus grande</b> avec une boucle et un if — sans <code>Math.max</code>, c'est toi l'algorithme !`,
       decortiquer: [
@@ -404,7 +433,204 @@ for (const n of t) {
         return "Le record n'est pas encore battu !";
       },
       bravo() {
-        return '🎉 Compteur, somme, moyenne, maximum : les accumulateurs sont la base de mille algorithmes ! ➕🐸';
+        return '🎉 Le record est battu ! Dernier saut : le PROJET du rapport du jury 🐸';
+      },
+    },
+    {
+      titre: 'PROJET — Le rapport du jury',
+      lecon: `➕ Concours de saut à l'étang ! Le jury te tend la feuille de mesures — certaines
+      valent 0 (saut raté 💦) — et exige <b>quatre chiffres</b> : sauts réussis, distance
+      totale, record, et moyenne <b>par saut réussi</b>. Le secret du pro : les trois
+      accumulateurs avancent ensemble, dans <b>une seule boucle</b>.
+      <br><br>💼 <b>Dans une vraie appli :</b> c'est un tableau de bord : visites totales,
+      visiteurs uniques, pic d'audience, panier moyen — quatre indicateurs calculés en un
+      seul passage sur les données (les parcourir quatre fois coûterait quatre fois plus
+      cher). Ce projet rassemble <b>tout le monde 2</b> : compteur, somme, maximum, moyenne.`,
+      objectif: `Dans <b>une seule</b> boucle sur <code>sauts</code> : compte les
+      <code>reussis</code> (les sauts <b>&gt; 0</b>), accumule le <code>total</code>, garde le
+      <code>record</code>. Après la boucle, calcule <code>moyenne</code> = total divisé par
+      le nombre de sauts <b>réussis</b> (pas par la taille du tableau !). La grenouille
+      sautera sur la case du record 🪰.`,
+      decortiquer: [
+        {
+          titre: 'Trois accumulateurs, un seul parcours',
+          code: `let compteur = 0, somme = 0, record = 0;
+for (const x of mesures) {
+  if (x > 0) compteur += 1;   // 1er accumulateur
+  somme += x;                 // 2e
+  if (x > record) record = x; // 3e
+}
+// Un seul passage sur les données : trois réponses.`,
+        },
+        {
+          titre: 'La moyenne de QUOI ?',
+          code: `const sauts = [4, 0, 8];   // un raté au milieu
+somme / sauts.length   // 4  ← moyenne par TENTATIVE
+somme / reussis        // 6  ← moyenne par saut RÉUSSI
+// Deux moyennes justes… qui ne répondent pas à la
+// même question. Choisir le dénominateur, c'est
+// choisir ce qu'on mesure.`,
+        },
+      ],
+      exos: [
+        {
+          type: 'predire',
+          enonce: `<code>let n = 0;
+          for (const x of [2, 0, 3]) { if (x &gt; 0) n += 1; }</code> — que vaut <code>n</code> ?`,
+          options: ['3', '2', '5'],
+          bonne: 1,
+          explication: 'Le 0 ne passe pas le test : seuls 2 et 3 sont comptés, n vaut 2.',
+        },
+        {
+          type: 'refactoriser',
+          enonce: `Trois boucles pour trois chiffres… alors qu'une seule suffit ! Fusionne-les
+          en <b>un seul</b> parcours (mêmes résultats : total 8, reussis 2, record 5).`,
+          env: { sauts: [3, 0, 5] },
+          codeInitial:
+            'let total = 0;\nfor (const s of sauts) total += s;\nlet reussis = 0;\nfor (const s of sauts) {\n  if (s > 0) reussis += 1;\n}\nlet record = 0;\nfor (const s of sauts) {\n  if (s > record) record = s;\n}',
+          solution:
+            'let total = 0;\nlet reussis = 0;\nlet record = 0;\nfor (const s of sauts) {\n  total += s;\n  if (s > 0) reussis += 1;\n  if (s > record) record = s;\n}',
+          extract: ['total', 'reussis', 'record'],
+          verifie: (v, code) => {
+            if ((code.match(/\bfor\b/g) || []).length !== 1)
+              return 'Une SEULE boucle doit rester : les trois accumulateurs avancent ensemble.';
+            if (v.total !== 8 || v.reussis !== 2 || v.record !== 5)
+              return 'Le comportement a changé ! Attendu : total 8, reussis 2, record 5.';
+            return true;
+          },
+          indice:
+            'Déclare les trois variables avant, puis une seule boucle qui fait les trois mises à jour.',
+        },
+        {
+          type: 'lire',
+          enonce: `Lis le relevé des pluies <b>en entier</b>, puis remplace les trois
+          <code>___</code> : le raccourci d'accumulation, la propriété qui compte les jours,
+          et la variable affichée.`,
+          codeInitial: `// ── Le relevé des pluies ─────────────────
+const pluies = [2, 0, 4, 6];
+let total = 0;
+let joursSecs = 0;
+
+for (const p of pluies) {
+  total ___ p;               // accumuler la pluie
+  if (p === 0) joursSecs = joursSecs + 1;
+}
+
+// La moyenne par jour (TOUS les jours comptent, ici)
+const parJour = total / pluies.___;
+
+parle("Total " + total + " mm, moyenne " + ___);`,
+          solution: `const pluies = [2, 0, 4, 6];
+let total = 0;
+let joursSecs = 0;
+for (const p of pluies) {
+  total += p;
+  if (p === 0) joursSecs = joursSecs + 1;
+}
+const parJour = total / pluies.length;
+parle("Total " + total + " mm, moyenne " + parJour);`,
+          extract: ['total', 'joursSecs', 'parJour'],
+          verifie: (v, code) => {
+            if (v.total !== 12) return 'total doit valoir 12 (accumule avec +=).';
+            if (v.joursSecs !== 1) return 'Un seul jour sec (le 0).';
+            if (v.parJour !== 3) return 'parJour = 12 / 4 = 3 (divise par pluies.length).';
+            if (!/parle\s*\([^)]*parJour\s*\)/.test(code))
+              return 'Le dernier trou : affiche la variable parJour.';
+            return true;
+          },
+          indice: "Trous dans l'ordre : += , length, parJour.",
+        },
+        {
+          type: 'predire',
+          enonce: `Sauts mesurés : <code>[4, 0, 8]</code>. La moyenne <b>par saut réussi</b>
+          vaut… ?`,
+          options: ['4', '6', '12'],
+          bonne: 1,
+          explication:
+            'Deux sauts réussis (4 et 8) : (4 + 8) / 2 = 6. Diviser par 3 (les tentatives) donnerait 4 — une autre réponse, à une autre question.',
+        },
+      ],
+      codeInitial: `// ─── LE RAPPORT DU JURY ─────────────────────────────
+// sauts : les longueurs mesurées. 0 = saut raté 💦
+// Quatre chiffres exigés, UNE seule boucle !
+
+let reussis = 0;   // combien de sauts > 0 ?
+let total = 0;     // la distance totale
+let record = 0;    // le plus long saut
+
+for (const s of sauts) {
+  // à toi : compter, additionner, battre le record
+}
+
+// La moyenne… par saut RÉUSSI (pas par tentative !)
+let moyenne = 0;
+`,
+      indice:
+        'Dans la boucle : if (s > 0) reussis += 1; puis total += s; puis if (s > record) record = s;. Après la boucle : moyenne = total / reussis;',
+      solution: `let reussis = 0;
+let total = 0;
+let record = 0;
+
+for (const s of sauts) {
+  if (s > 0) reussis += 1;
+  total += s;
+  if (s > record) record = s;
+}
+
+let moyenne = total / reussis;`,
+      requis: [
+        { re: /\bfor\b/, msg: 'Parcours les sauts avec une boucle !' },
+        { re: /\+=|total\s*=\s*total\s*\+/, msg: 'Accumule le total avec += !' },
+        { re: /\bif\b/, msg: 'Le compteur et le record demandent des if !' },
+      ],
+      scenarios: [
+        {
+          label: 'sauts [3, 0, 5, 4] → record 5',
+          env: { sauts: [3, 0, 5, 4] },
+          etang: etang(7, 1, 0, 0, [
+            [0, 0],
+            [5, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'sans raté : [2, 4] → record 4',
+          env: { sauts: [2, 4] },
+          etang: etang(6, 1, 0, 0, [
+            [0, 0],
+            [4, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'deux ratés : [0, 6, 0, 2, 4] → record 6',
+          env: { sauts: [0, 6, 0, 2, 4] },
+          etang: etang(8, 1, 0, 0, [
+            [0, 0],
+            [6, 0, 'mouche'],
+          ]),
+        },
+      ],
+      extract: ['reussis', 'total', 'record', 'moyenne'],
+      after(v, sim, env) {
+        const reussis = env.sauts.filter(s => s > 0).length;
+        const total = env.sauts.reduce((a, s) => a + s, 0);
+        const record = Math.max(...env.sauts);
+        if (v.reussis !== reussis)
+          return `reussis vaut ${v.reussis}, mais il y a ${reussis} saut(s) > 0.`;
+        if (v.total !== total) return `total vaut ${v.total}, mais la somme fait ${total}.`;
+        if (v.record !== record)
+          return `record vaut ${v.record}, mais le plus long saut fait ${record}.`;
+        if (v.moyenne !== total / reussis)
+          return `moyenne vaut ${v.moyenne} : divise le total (${total}) par les sauts RÉUSSIS (${reussis}), pas par la taille du tableau.`;
+        allerA(sim, v.record, 0);
+      },
+      check(sim) {
+        if (sim.mangees > 0) return true;
+        return 'Le rapport a un chiffre faux — le jury attend toujours.';
+      },
+      bravo(v) {
+        return `➕🏅 Rapport accepté : ${v.reussis} sauts réussis, ${v.total} cases au total,
+        record à ${v.record}, moyenne ${v.moyenne} ! Quatre indicateurs, un seul parcours des
+        données : le réflexe des tableaux de bord. Fin du monde des accumulateurs 🐸`;
       },
     },
   ],

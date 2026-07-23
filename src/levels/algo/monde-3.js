@@ -10,13 +10,36 @@ export default {
   mascotte: grenouille(
     "Où est la mouche ? La grenouille scanne l'étang : recherche linéaire, drapeaux booléens et la redoutable recherche binaire.",
   ),
+  memo: `
+    <h3>Rechercher</h3>
+    <pre>for (let i = 0; i &lt; t.length; i++) {
+  if (t[i] === cible) {
+    position = i;
+    break;
+  }
+}</pre>
+    <h3>Quand le tableau est trié</h3>
+    <pre>let debut = 0, fin = t.length - 1;
+while (debut &lt;= fin) {
+  const milieu = Math.floor((debut + fin) / 2);
+  if (t[milieu] === cible) return milieu;
+}</pre>
+    <h3>Le drapeau</h3>
+    <p>Un booléen permet de garder un état simple : trouvé ou pas trouvé. Dès qu'on a la bonne case,
+    on arrête la boucle au lieu de continuer pour rien.</p>
+    <h3>Pièges classiques</h3>
+    <p>La recherche binaire ne marche que sur un tableau trié. En recherche linéaire, on pense à <code>break</code>.
+    Et si rien n'est trouvé, on garde <code>-1</code>.</p>`,
   niveaux: [
     {
       titre: 'La recherche linéaire',
       lecon: `📖 Comment trouver un élément dans une liste ? La <b>recherche linéaire</b> :
       on examine les cases une par une, avec l'index <code>i</code>, jusqu'à trouver.
       <code>for (let i = 0; i &lt; t.length; i++) { if (t[i] === cherche) { ... } }</code>
-      C'est l'algorithme de recherche le plus simple — et le plus utilisé !`,
+      C'est l'algorithme de recherche le plus simple — et le plus utilisé !
+      <br><br>💼 <b>Dans une vraie appli :</b> retrouver un contact dans le répertoire, un
+      produit dans le panier, un fichier dans un dossier : le Ctrl+F de tous les jours est
+      une recherche linéaire. Simple, fiable — parfaite tant que la liste reste raisonnable.`,
       objectif: `Le tableau <code>cases</code> contient des <code>"vide"</code> et UNE <code>"mouche"</code>.
       Trouve <b>l'index</b> de la mouche et range-le dans <code>position</code>.`,
       decortiquer: [
@@ -116,7 +139,11 @@ for (let i = 0; i < cases.length; i++) {
       lecon: `📖 Parfois on veut juste savoir si un élément <b>existe</b> : vrai ou faux.
       On utilise un <b>drapeau</b> (flag) : un booléen qui démarre à <code>false</code>
       et passe à <code>true</code> dès qu'on trouve — il ne redescend jamais :
-      <code>let trouve = false;</code> … <code>if (condition) { trouve = true; }</code>`,
+      <code>let trouve = false;</code> … <code>if (condition) { trouve = true; }</code>
+      <br><br>💼 <b>Dans une vraie appli :</b> « ce pseudo est-il déjà pris ? », « reste-t-il
+      une tâche en retard ? », « le formulaire contient-il une erreur ? » : les questions
+      oui/non sur une liste se répondent au drapeau. C'est le <code>some</code> du monde 5 JS,
+      écrit à la main.`,
       objectif: `Le tableau <code>cases</code> cache peut-être un <code>"serpent"</code> 🐍…
       Mets <code>danger</code> à <code>true</code> s'il y en a un, sinon laisse-le à <code>false</code>.
       Si ta réponse est juste, la grenouille saute vers la mouche du refuge !`,
@@ -224,7 +251,11 @@ for (const c of ["vide", "serpent", "vide"]) {
       lecon: `📖 Variante du maximum : trouver <b>l'index</b> (la position) du plus grand élément,
       pas sa valeur. On mémorise le meilleur index et on compare via le tableau :
       <code>let meilleur = 0;</code>
-      <code>if (t[i] &gt; t[meilleur]) { meilleur = i; }</code>`,
+      <code>if (t[i] &gt; t[meilleur]) { meilleur = i; }</code>
+      <br><br>💼 <b>Dans une vraie appli :</b> l'index est une <b>poignée</b> : connaître la
+      position du meilleur produit permet de le surligner, le déplacer en tête ou le
+      supprimer. La valeur dit « combien », l'index dit « lequel » — et c'est souvent
+      « lequel » qui compte.`,
       objectif: `Le tableau <code>mouches</code> donne la taille de la mouche posée sur chaque case.
       Trouve <b>l'index de la plus grosse</b> et range-le dans <code>position</code> : c'est là que la grenouille doit sauter !`,
       decortiquer: [
@@ -330,7 +361,11 @@ for (let i = 1; i < t.length; i++) {
       lecon: `📖 Si le tableau est <b>trié</b>, on peut chercher bien plus vite !
       La <b>recherche binaire</b> regarde l'élément du <b>milieu</b> :
       trop petit ? on cherche à droite. Trop grand ? à gauche. On recommence
-      sur la moitié restante. 1 000 000 d'éléments → 20 comparaisons seulement !`,
+      sur la moitié restante. 1 000 000 d'éléments → 20 comparaisons seulement !
+      <br><br>💼 <b>Dans une vraie appli :</b> c'est le secret des bases de données et de
+      l'autocomplétion : des index <b>triés</b> + la recherche binaire, et voilà pourquoi
+      chercher parmi des milliards d'entrées prend des millisecondes. Trier une fois pour
+      chercher vite mille fois : un des grands marchés de l'informatique.`,
       objectif: `Le tableau trié <code>triee</code> et la valeur <code>valeur</code> te sont donnés.
       Trouve l'<b>index</b> de la valeur par recherche binaire (avec <code>while</code> et <code>Math.floor</code> pour le milieu).`,
       decortiquer: [
@@ -427,6 +462,177 @@ while (debut <= fin) {
       },
       bravo() {
         return "🏆 La recherche binaire, l'algorithme préféré des entretiens d'embauche… et tu l'as écrit toi-même ! 🔍🐸";
+      },
+    },
+    {
+      titre: "PROJET — Le radar de l'archive",
+      lecon: `📖 Quand une application cherche une donnée, elle choisit la bonne stratégie :
+      <b>recherche linéaire</b> si la liste est ordinaire, <b>recherche binaire</b> si elle est triée.
+      Le vrai réflexe pro, c'est de garder un drapeau pour savoir si on a trouvé, puis d'arrêter
+      la boucle au bon moment.
+      <br><br>💼 <b>Dans une vraie appli :</b> un moteur de recherche, un filtre de catalogue,
+      une autocomplétion ou un index de base de données : tout repose sur ces choix.
+      Ce projet rassemble <b>tout le monde 3</b> : recherche linéaire, drapeau et recherche binaire.`,
+      objectif: `La grenouille doit retrouver la valeur <code>valeur</code> dans <code>cases</code>.
+      Si <code>estTriee</code> vaut <code>true</code>, utilise une recherche binaire ;
+      sinon, une recherche linéaire. À la fin, <code>position</code> doit contenir l'index trouvé.
+      Si la valeur est absente, garde <code>-1</code>.`,
+      decortiquer: [
+        {
+          titre: 'Recherche linéaire avec sortie anticipée',
+          code: `let position = -1;
+for (let i = 0; i < cases.length; i++) {
+  if (cases[i] === valeur) {
+    position = i;
+    break;
+  }
+}
+// on s'arrête dès qu'on a trouvé`,
+        },
+        {
+          titre: 'Recherche binaire sur tableau trié',
+          code: `let debut = 0;
+let fin = cases.length - 1;
+while (debut <= fin) {
+  const milieu = Math.floor((debut + fin) / 2);
+  if (cases[milieu] === valeur) return milieu;
+  if (cases[milieu] < valeur) debut = milieu + 1;
+  else fin = milieu - 1;
+}`,
+        },
+      ],
+      exos: [
+        {
+          type: 'predire',
+          enonce: `Si la liste est triée et grande, on choisit plutôt… ?`,
+          options: ['la recherche linéaire', 'la recherche binaire'],
+          bonne: 1,
+          explication:
+            'La recherche binaire coupe la liste en deux à chaque étape : elle est bien plus rapide sur un tableau trié.',
+        },
+        {
+          type: 'refactoriser',
+          enonce: `Ce code trouve bien la valeur, mais il continue à parcourir toute la liste. Fais-le s'arrêter dès qu'il la trouve.`,
+          env: { cases: [2, 5, 8], valeur: 5 },
+          extract: ['position'],
+          codeInitial:
+            'let position = -1;\nfor (let i = 0; i < cases.length; i++) {\n  if (cases[i] === valeur) position = i;\n}',
+          solution:
+            'let position = -1;\nfor (let i = 0; i < cases.length; i++) {\n  if (cases[i] === valeur) {\n    position = i;\n    break;\n  }\n}',
+          verifie: (v, code) => {
+            if (!/break/.test(code))
+              return 'Arrête la boucle dès que la valeur est trouvée avec break.';
+            if (v.position !== 1) return "La valeur 5 doit être trouvée à l'index 1.";
+            return true;
+          },
+          indice: "Ajoute break dans le if pour sortir dès qu'on a trouvé.",
+        },
+        {
+          type: 'lire',
+          enonce: `Lis la recherche binaire <b>en entier</b>, puis complète les trois trous.`,
+          env: { cases: [1, 3, 4, 7, 9], valeur: 7 },
+          extract: ['position'],
+          codeInitial: `let position = -1;
+let debut = 0;
+let fin = cases.length - 1;
+while (debut <= fin) {
+  const milieu = Math.floor((debut + fin) / 2);
+  if (cases[milieu] === valeur) {
+    position = milieu;
+    ___;
+  }
+  if (cases[milieu] < valeur) debut = ___;
+  else fin = ___;
+}`,
+          solution: `let position = -1;
+let debut = 0;
+let fin = cases.length - 1;
+while (debut <= fin) {
+  const milieu = Math.floor((debut + fin) / 2);
+  if (cases[milieu] === valeur) {
+    position = milieu;
+    break;
+  }
+  if (cases[milieu] < valeur) debut = milieu + 1;
+  else fin = milieu - 1;
+}`,
+          verifie: (v, code) => {
+            if (v.position !== 3) return "La valeur 7 doit finir à l'index 3.";
+            if (!/Math\.floor/.test(code)) return 'Le milieu se calcule avec Math.floor.';
+            return true;
+          },
+          indice: 'break, milieu + 1, milieu - 1.',
+        },
+        {
+          type: 'predire',
+          enonce: `Quand la valeur n'est pas trouvée, <code>position</code> reste… ?`,
+          options: ['0', '-1', 'la dernière case'],
+          bonne: 1,
+          explication:
+            "On initialise position à -1 et on la garde tant qu'aucune case ne correspond.",
+        },
+      ],
+      codeInitial:
+        "// Choisis la bonne stratégie selon estTriee.\n// position doit finir par contenir l'index trouvé, ou -1 si absent.\n\nlet position = -1;\n",
+      indice:
+        'Si estTriee est vrai, pars sur while + Math.floor. Sinon, parcours cases avec for et break.',
+      solution: `let position = -1;
+if (estTriee) {
+  let debut = 0;
+  let fin = cases.length - 1;
+  while (debut <= fin) {
+    const milieu = Math.floor((debut + fin) / 2);
+    if (cases[milieu] === valeur) {
+      position = milieu;
+      break;
+    }
+    if (cases[milieu] < valeur) debut = milieu + 1;
+    else fin = milieu - 1;
+  }
+} else {
+  for (let i = 0; i < cases.length; i++) {
+    if (cases[i] === valeur) {
+      position = i;
+      break;
+    }
+  }
+}`,
+      requis: [
+        { re: /\bestTriee\b/, msg: 'Teste la stratégie avec estTriee !' },
+        { re: /\bwhile\s*\(/, msg: 'La partie triée doit utiliser une boucle while !' },
+        { re: /\bfor\b/, msg: 'La partie non triée doit parcourir la liste avec for !' },
+      ],
+      scenarios: [
+        {
+          label: 'liste non triée',
+          env: { cases: [8, 3, 7, 1], valeur: 7, estTriee: false },
+          etang: etang(9, 1, 0, 0, [
+            [0, 0],
+            [2, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'liste triée',
+          env: { cases: [1, 3, 4, 7, 9], valeur: 7, estTriee: true },
+          etang: etang(7, 1, 0, 0, [
+            [0, 0],
+            [3, 0, 'mouche'],
+          ]),
+        },
+      ],
+      extract: ['position'],
+      after(v, sim, env) {
+        const attendu = env.cases.indexOf(env.valeur);
+        if (v.position !== attendu)
+          return `La valeur ${env.valeur} devrait être à l'index ${attendu}, mais position vaut ${v.position}.`;
+        allerA(sim, v.position, 0);
+      },
+      check(sim) {
+        if (sim.mangees > 0) return true;
+        return "La valeur cherchée n'a pas encore été trouvée !";
+      },
+      bravo() {
+        return '🎉 Recherche linéaire, drapeau, recherche binaire : tu sais maintenant choisir la bonne stratégie ! 🔍🐸';
       },
     },
   ],

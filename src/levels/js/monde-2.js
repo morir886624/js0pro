@@ -21,13 +21,37 @@ export default {
     msgChute: x =>
       `💦 Plouf ! La tortue a coulé dans l'eau profonde (case ${x}). Elle ne peut avancer que sur les nénuphars !`,
   },
+  memo: `
+    <h3>Décider</h3>
+    <pre>if (condition) { … } else { … }
+condition ? siVrai : siFaux      // ternaire : produit une valeur
+switch (x) {
+  case "a": … break;             // break : on sort du switch
+  default:  …                    // si aucun case ne correspond
+}</pre>
+    <h3>Comparer</h3>
+    <pre>===  égal        !==  différent
+&gt;    plus grand   &gt;=   plus grand ou égal
+&lt;    plus petit   &lt;=   plus petit ou égal</pre>
+    <h3>Combiner</h3>
+    <pre>a && b    ET  — vrai si les DEUX sont vrais
+a || b    OU  — vrai si AU MOINS UN est vrai
+!a        NON — inverse un booléen
+x ?? y    y seulement si x est null/undefined</pre>
+    <h3>Pièges classiques</h3>
+    <p><code>=</code> range une valeur, <code>===</code> compare. Chaque <code>case</code>
+    se termine par <code>break</code>. <code>??</code> ne réagit qu'à
+    <code>null</code>/<code>undefined</code> (pas à 0 ni "").</p>`,
   niveaux: [
     {
       titre: 'Le if',
       lecon: `📖 Avec <code>if</code>, ton code peut <b>prendre des décisions</b> :
       <code>if (condition) { ... }</code> — le bloc entre accolades ne s'exécute que si la condition est vraie.
       Pour comparer deux valeurs, on utilise le triple égal : <code>===</code>
-      (le simple <code>=</code> sert à ranger une valeur, pas à comparer !).`,
+      (le simple <code>=</code> sert à ranger une valeur, pas à comparer !).
+      <br><br>💼 <b>Dans une vraie appli :</b> chaque clic, chaque saisie déclenche des décisions —
+      afficher ou masquer un bouton, accepter ou refuser un formulaire, montrer « Bonjour Léa »
+      ou « Connexion ». Le <code>if</code> est l'instruction de décision la plus utilisée de tout JavaScript.`,
       objectif: `La tortue rêve de la laitue 🥬, mais elle n'avance que si la voie est sûre.
       La variable <code>caseSuivante</code> vaut <code>"nenuphar"</code> ou <code>"eau"</code>.
       Appelle <code>avance()</code> <b>seulement</b> si c'est un nénuphar — sinon, plouf !`,
@@ -124,7 +148,10 @@ if (feu === "vert") {   // === compare deux valeurs
       lecon: `📖 <code>else</code> veut dire « sinon » :
       <code>if (condition) { planA } else { planB }</code>
       Si la condition est vraie, le plan A s'exécute ; sinon c'est le plan B.
-      Exactement un des deux blocs s'exécute, jamais les deux.`,
+      Exactement un des deux blocs s'exécute, jamais les deux.
+      <br><br>💼 <b>Dans une vraie appli :</b> le plan B est aussi important que le plan A :
+      mot de passe correct → ouvrir la session, <b>sinon</b> → afficher l'erreur. Un code sans
+      <code>else</code> qui oublie le cas d'échec, c'est un bug classique en production.`,
       objectif: `La variable <code>terrain</code> vaut <code>"nenuphar"</code> ou <code>"rocher"</code>.
       Si c'est un nénuphar, <code>avance()</code>. Sinon, <code>attends()</code> sagement — se cogner à un rocher 🪨, ça fait mal, même avec une carapace !`,
       decortiquer: [
@@ -232,7 +259,11 @@ if (heure < 20) {
       <code>&gt;</code> plus grand, <code>&lt;</code> plus petit,
       <code>&gt;=</code> plus grand ou égal, <code>&lt;=</code> plus petit ou égal.
       Ces comparaisons donnent un booléen (<code>true</code> ou <code>false</code>),
-      parfait pour un <code>if</code> : <code>if (age &gt;= 18) { ... }</code>`,
+      parfait pour un <code>if</code> : <code>if (age &gt;= 18) { ... }</code>
+      <br><br>💼 <b>Dans une vraie appli :</b> les seuils sont partout — panier minimum pour la
+      livraison gratuite, stock sous lequel on réapprovisionne, note qui valide un examen.
+      Et le choix entre <code>&gt;</code> et <code>&gt;=</code> (inclure la limite ou non)
+      est une source de bugs si fréquente qu'elle a un nom : l'erreur « off-by-one ».`,
       objectif: `La variable <code>energie</code> contient un nombre entre 0 et 10.
       Si <code>energie</code> est <b>supérieure ou égale à 5</b>, fais un <code>grandPas()</code> (3 cases d'un coup).
       Sinon, un <code>petitPas()</code> (1 case) — un grand pas épuiserait la tortue !`,
@@ -336,7 +367,11 @@ let mineur = age < 18;   // <  : strictement plus petit → true
       lecon: `📖 Le <b>ternaire</b> est un mini if/else qui <b>produit une valeur</b> :
       <code>condition ? valeurSiVrai : valeurSiFaux</code>
       Exemple : <code>let prix = age &lt; 12 ? 5 : 10;</code>
-      → prix vaut 5 pour les enfants, 10 sinon. Pratique pour choisir entre deux valeurs en une ligne !`,
+      → prix vaut 5 pour les enfants, 10 sinon. Pratique pour choisir entre deux valeurs en une ligne !
+      <br><br>💼 <b>Dans une vraie appli :</b> le ternaire est roi dans l'affichage :
+      <code>connecte ? "Déconnexion" : "Se connecter"</code>, <code>erreurs ? "rouge" : "vert"</code>…
+      Dès qu'une interface choisit entre deux textes, deux couleurs ou deux états, il y a
+      un ternaire derrière.`,
       objectif: `La variable <code>distance</code> contient le nombre de cases jusqu'à la laitue 🥬,
       mais la tortue ne peut pas avancer de <b>plus de 4 cases</b> d'un coup.
       Avec un ternaire, donne à <code>pas</code> la valeur de <code>distance</code> si elle est ≤ 4, et 4 sinon.`,
@@ -439,7 +474,10 @@ let prix = age < 12 ? 5 : 10;   // condition ? siVrai : siFaux
       <code>a && b</code> est vrai si <b>les deux</b> sont vraies (ET),
       <code>a || b</code> est vrai si <b>au moins une</b> est vraie (OU),
       <code>!a</code> inverse un booléen (NON).
-      Exemple : <code>if (faim && !danger) { manger(); }</code>`,
+      Exemple : <code>if (faim && !danger) { manger(); }</code>
+      <br><br>💼 <b>Dans une vraie appli :</b> les garde-fous se combinent toujours :
+      « connecté <b>ET</b> compte vérifié <b>ET</b> pas banni » avant de publier un message.
+      Le <code>&&</code> encode ces règles métier en une ligne lisible.`,
       objectif: `Deux variables : <code>caseSuivante</code> (<code>"nenuphar"</code> ou <code>"eau"</code>)
       et <code>serpent</code> (<code>true</code> s'il y a un serpent 🐍 dessus).
       Avance <b>seulement</b> si la case est un nénuphar <b>ET</b> qu'il n'y a pas de serpent !`,
@@ -543,7 +581,11 @@ let bouge = faim || danger;    // || : OU (au moins un vrai) → true`,
       lecon: `📖 L'opérateur <code>||</code> (OU) est vrai <b>dès qu'au moins une</b> des conditions est vraie.
       C'est l'inverse de <code>&&</code> (qui exige les deux).
       On s'en sert quand <b>plusieurs valeurs sont acceptables</b> :
-      <code>if (jour === "samedi" || jour === "dimanche") { repos(); }</code>`,
+      <code>if (jour === "samedi" || jour === "dimanche") { repos(); }</code>
+      <br><br>💼 <b>Dans une vraie appli :</b> « admin OU modérateur peut supprimer »,
+      « paiement par carte OU virement accepté » : dès qu'une règle admet plusieurs cas
+      valables, c'est un <code>||</code>. Combiné au <code>&&</code>, il exprime presque
+      toutes les règles d'accès d'un site.`,
       objectif: `La tortue peut marcher sur deux sortes de cases sûres : un <b>nénuphar</b> 🪷 ou un <b>tronc</b> flottant 🪵.
       La variable <code>caseSuivante</code> vaut <code>"nenuphar"</code>, <code>"tronc"</code> ou <code>"eau"</code>.
       Avance <b>si c'est un nénuphar OU un tronc</b> — mais jamais dans l'eau !`,
@@ -648,7 +690,11 @@ let sur = "tronc" === "nenuphar" || "tronc" === "tronc"; // false || true → tr
       lecon: `📖 Quand une même variable peut prendre <b>plusieurs valeurs</b> menant chacune à une action,
       <code>switch</code> est plus clair qu'une pile de <code>if/else</code> :
       <code>switch (x) { case "a": … break; case "b": … break; }</code>.
-      Chaque <code>case</code> se termine par <code>break</code> pour ne pas déborder sur le suivant !`,
+      Chaque <code>case</code> se termine par <code>break</code> pour ne pas déborder sur le suivant !
+      <br><br>💼 <b>Dans une vraie appli :</b> le <code>switch</code> aiguille les actions d'un
+      utilisateur (« like », « partager », « signaler »…), les statuts d'une commande, les types
+      de notification. Le cœur de nombreuses applis (dont… le module de sauvegarde de ce jeu !)
+      est un grand <code>switch</code> sur le type d'action reçue.`,
       objectif: `La tortue lit un <code>signal</code> : <code>"vert"</code> (avance de 2), <code>"orange"</code> (avance de 1),
       ou <code>"rouge"</code> (ne bouge pas). Utilise un <code>switch</code> pour appeler <code>avance()</code> le bon nombre de fois.`,
       decortiquer: [
@@ -752,7 +798,11 @@ switch (animal) {
       lecon: `📖 L'opérateur <code>??</code> (coalescence des nuls) fournit une <b>valeur de secours</b>
       quand la valeur de gauche est <code>null</code> ou <code>undefined</code> :
       <code>let pseudo = entree ?? "Anonyme";</code> — si <code>entree</code> est absente, on prend <code>"Anonyme"</code>.
-      Pratique quand une donnée peut manquer !`,
+      Pratique quand une donnée peut manquer !
+      <br><br>💼 <b>Dans une vraie appli :</b> les données manquent tout le temps — champ de
+      profil jamais rempli, réglage pas encore choisi, réponse de serveur incomplète.
+      <code>??</code> pose une valeur par défaut sûre au lieu de planter ou d'afficher
+      « undefined » à l'utilisateur (le grand classique des sites mal finis).`,
       objectif: `La tortue reçoit parfois une <code>consigne</code> (<code>"stop"</code> ou <code>"avance"</code>),
       mais parfois elle est <b>absente</b> (<code>null</code>). Avec <code>??</code>, choisis <code>"avance"</code> par défaut,
       puis avance si l'action retenue est <code>"avance"</code>.`,
@@ -847,7 +897,250 @@ let s = score ?? 10;           // 0 n'est PAS null → s vaut 0 (?? ne réagit q
         return 'L\'action était "stop" : la tortue ne devait pas bouger !';
       },
       bravo() {
-        return '🎉 Magnifique ! Tu as terminé le monde des conditions. La tortue prudente te remercie 🐢🥬';
+        return "🎉 Magnifique ! Les valeurs par défaut n'ont plus de secret pour toi. Dernière étape : le PROJET du monde 🐢";
+      },
+    },
+    {
+      titre: "PROJET — La vigie de l'étang",
+      lecon: `🐢 La tortue prend son poste de vigie : à chaque tour, elle décide de sa traversée
+      en croisant <b>plusieurs informations</b> — le signal du héron (pas toujours transmis !),
+      son énergie, et la présence d'un serpent. Un vrai programme de décision suit toujours
+      le même ordre : <b>valider les données</b>, <b>calculer la décision</b>, <b>appliquer
+      les règles de sécurité</b>, <b>agir</b>.
+      <br><br>💼 <b>Dans une vraie appli :</b> c'est exactement la logique d'un contrôle d'accès
+      ou d'un pilote automatique : des entrées pas fiables (<code>??</code>), un aiguillage
+      (<code>switch</code>), des règles de sécurité qui priment sur tout le reste
+      (<code>&&</code>, <code>!</code>). Ce projet rassemble <b>tout le monde 2</b> :
+      if/else, comparaisons, ternaire, ET/OU, switch et ??.`,
+      objectif: `Écris le programme complet de la vigie : choisis <code>signalFiable</code>
+      (le <code>signal</code> reçu, ou <code>"rouge"</code> s'il est absent), calcule
+      <code>pas</code> selon le signal (vert = 2, orange = 1, rouge = 0), puis
+      <code>pasFinal</code> : le pas prévu, <b>sauf</b> si un serpent guette ou si l'énergie
+      est trop basse (alors 0). Termine par <code>enRoute</code> (vrai si la tortue bouge).`,
+      decortiquer: [
+        {
+          titre: 'La cascade de décision',
+          code: `// D'abord fiabiliser, ensuite décider, enfin sécuriser :
+let commande = recue ?? "stop";       // 1. donnée fiable
+let vitesse = 0;
+switch (commande) {                   // 2. décision nominale
+  case "roule": vitesse = 50; break;
+  case "ralenti": vitesse = 20; break;
+}
+let vitesseFinale =                   // 3. la sécurité a le dernier mot
+  freinUrgence ? 0 : vitesse;`,
+        },
+        {
+          titre: 'La sécurité prime toujours',
+          code: `// Mauvais : le cas dangereux est noyé dans la logique
+if (signal === "vert" && !serpent && energie >= 3) { ... }
+
+// Mieux : la décision nominale, PUIS le veto de sécurité
+let pas = signal === "vert" ? 2 : 0;
+let pasFinal = !serpent && energie >= 3 ? pas : 0;
+// → on voit d'un coup d'œil QUI peut annuler le mouvement`,
+        },
+      ],
+      exos: [
+        {
+          type: 'predire',
+          enonce: `Le héron n'a rien transmis : <code>signal</code> vaut <code>null</code>.
+          Que vaut <code>signal ?? "rouge"</code> ?`,
+          options: ['null', '"rouge"', '"vert"'],
+          bonne: 1,
+          explication:
+            'signal est null, donc ?? fournit la valeur de secours "rouge" — le choix le plus prudent par défaut.',
+        },
+        {
+          type: 'refactoriser',
+          enonce: `Cette pile de <code>if</code> indépendants fonctionne, mais un <code>switch</code>
+          dirait la même chose bien plus clairement. Réécris-la avec un <code>switch</code>
+          (même résultat : avec <code>signal = "orange"</code>, <code>pas</code> vaut <b>1</b>).`,
+          env: { signal: 'orange' },
+          codeInitial:
+            'let pas = 0;\nif (signal === "vert") {\n  pas = 2;\n}\nif (signal === "orange") {\n  pas = 1;\n}\nif (signal === "rouge") {\n  pas = 0;\n}',
+          solution:
+            'let pas = 0;\nswitch (signal) {\n  case "vert":\n    pas = 2;\n    break;\n  case "orange":\n    pas = 1;\n    break;\n}',
+          extract: ['pas'],
+          verifie: (v, code) => {
+            if (!/switch\s*\(/.test(code)) return 'Utilise un switch (signal) { … }.';
+            if (/\bif\s*\(/.test(code)) return 'Plus aucun if : le switch couvre tous les cas.';
+            if (v.pas !== 1) return 'Le comportement a changé ! Avec "orange", pas doit valoir 1.';
+            return true;
+          },
+          indice:
+            'switch (signal) { case "vert": pas = 2; break; case "orange": pas = 1; break; } — le cas "rouge" est déjà couvert par la valeur de départ.',
+        },
+        {
+          type: 'lire',
+          enonce: `Lis le rapport de traversée <b>en entier</b>, puis remplace les trois
+          <code>___</code> : le seuil du jour (7 h), l'opérateur qui exige les deux conditions,
+          et le message d'attente exact <code>"On attend."</code>`,
+          codeInitial: `// ── Rapport de traversée ─────────────────
+const heureDepart = 9;
+
+// Il fait jour à partir de 7 h
+let jour = heureDepart >= ___;
+
+// Le vent souffle à 40 km/h (limite : 30)
+let vent = 40;
+let ventOk = vent <= 30;
+
+// On part seulement s'il fait jour ET que le vent est correct
+let depart = jour ___ ventOk;
+
+// Le message affiché à la vigie
+let message = depart ? "En route !" : ___;
+parle(message);`,
+          solution: `const heureDepart = 9;
+let jour = heureDepart >= 7;
+let vent = 40;
+let ventOk = vent <= 30;
+let depart = jour && ventOk;
+let message = depart ? "En route !" : "On attend.";
+parle(message);`,
+          extract: ['jour', 'depart', 'message'],
+          verifie: v => {
+            if (v.jour !== true)
+              return 'À 9 h, il fait jour (seuil : 7 h) — jour doit valoir true.';
+            if (v.depart !== false)
+              return 'Le vent est trop fort : depart doit valoir false (les DEUX conditions sont exigées).';
+            if (v.message !== 'On attend.')
+              return 'Avec depart à false, le ternaire doit donner exactement "On attend.".';
+            return true;
+          },
+          indice: 'Trous dans l\'ordre : 7 (le seuil du jour), && (ET), "On attend." (le message).',
+        },
+        {
+          type: 'predire',
+          enonce: `Signal vert… mais un serpent guette sur le chemin. Que doit faire une tortue
+          bien programmée ?`,
+          options: [
+            'avancer : le signal est prioritaire',
+            'rester : la règle de sécurité annule la décision nominale',
+            'avancer à moitié, pour voir',
+          ],
+          bonne: 1,
+          explication:
+            "Dans tout système bien conçu, les règles de sécurité ont un droit de veto : elles s'appliquent APRÈS la décision nominale et peuvent l'annuler.",
+        },
+      ],
+      codeInitial: `// ─── LA VIGIE DE L'ÉTANG ────────────────────────────
+// Données reçues : signal ("vert"/"orange"/"rouge"…
+// ou null !), energie (0 à 10), serpentDevant (booléen).
+
+// 1. CONFIGURER — l'énergie minimale pour bouger
+const energieMin = 3;
+
+// 2. VALIDER — signalFiable : le signal reçu, ou
+//    "rouge" s'il est absent (la prudence avant tout)
+let signalFiable = "rouge";
+
+// 3. CALCULER — pas : 2 si vert, 1 si orange, 0 sinon
+let pas = 0;
+
+//    … puis pasFinal : pas, SAUF si serpentDevant ou
+//    energie < energieMin (dans ce cas : 0)
+let pasFinal = pas;
+
+// 4. AGIR — enRoute : la tortue bouge-t-elle ?
+let enRoute = false;
+`,
+      indice:
+        'Étape 2 : signal ?? "rouge". Étape 3 : un switch sur signalFiable, puis pasFinal = energie >= energieMin && !serpentDevant ? pas : 0. Étape 4 : enRoute = pasFinal > 0.',
+      solution: `// 1. CONFIGURER
+const energieMin = 3;
+
+// 2. VALIDER — jamais confiance au signal reçu
+let signalFiable = signal ?? "rouge";
+
+// 3. CALCULER — la décision nominale…
+let pas = 0;
+switch (signalFiable) {
+  case "vert":
+    pas = 2;
+    break;
+  case "orange":
+    pas = 1;
+    break;
+}
+// …puis le veto de sécurité
+let pasFinal = energie >= energieMin && !serpentDevant ? pas : 0;
+
+// 4. AGIR
+let enRoute = pasFinal > 0;`,
+      requis: [
+        { re: /\?\?/, msg: 'Étape 2 : le signal peut être absent — fiabilise-le avec ?? !' },
+        {
+          re: /switch\s*\(|if\s*\(/,
+          msg: 'Étape 3 : aiguille selon le signal (switch, ou if/else).',
+        },
+        { re: /&&|\|\|/, msg: 'La règle de sécurité combine deux conditions : && ou || !' },
+      ],
+      scenarios: [
+        {
+          label: 'signal vert, énergie 8, pas de serpent',
+          env: { signal: 'vert', energie: 8, serpentDevant: false },
+          etang: etang(5, 1, 0, 0, [
+            [0, 0],
+            [1, 0],
+            [2, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'pas de signal (null) → prudence',
+          env: { signal: null, energie: 8, serpentDevant: false },
+          etang: etang(5, 1, 0, 0, [[0, 0]]),
+        },
+        {
+          label: 'signal orange, mais un serpent guette',
+          env: { signal: 'orange', energie: 8, serpentDevant: true },
+          etang: etang(5, 1, 0, 0, [
+            [0, 0],
+            [1, 0, 'serpent'],
+          ]),
+        },
+        {
+          label: 'signal orange, voie libre',
+          env: { signal: 'orange', energie: 5, serpentDevant: false },
+          etang: etang(5, 1, 0, 0, [
+            [0, 0],
+            [1, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'signal vert, mais énergie épuisée (2)',
+          env: { signal: 'vert', energie: 2, serpentDevant: false },
+          etang: etang(5, 1, 0, 0, [
+            [0, 0],
+            [1, 0],
+            [2, 0],
+          ]),
+        },
+      ],
+      extract: ['signalFiable', 'pasFinal', 'enRoute'],
+      after(v, sim) {
+        if (typeof v.signalFiable !== 'string')
+          return 'signalFiable doit contenir un texte — le signal reçu, ou "rouge" par défaut (étape 2).';
+        if (typeof v.pasFinal !== 'number')
+          return 'pasFinal doit contenir un nombre (étapes 3 : décision + sécurité).';
+        if (v.enRoute !== v.pasFinal > 0)
+          return 'enRoute doit valoir true exactement quand pasFinal est supérieur à 0 (étape 4).';
+        if (v.pasFinal > 0) allerA(sim, v.pasFinal, 0);
+      },
+      check(sim, v, env) {
+        const s = env.signal ?? 'rouge';
+        let pas = s === 'vert' ? 2 : s === 'orange' ? 1 : 0;
+        if (env.energie < 3 || env.serpentDevant) pas = 0;
+        if (sim.frog.x === pas) return true;
+        if (pas === 0)
+          return `Dans cette situation (signal ${env.signal === null ? 'absent' : env.signal}, énergie ${env.energie}, serpent ${env.serpentDevant ? 'présent' : 'absent'}), la tortue ne devait PAS bouger.`;
+        return `La tortue est en case ${sim.frog.x}, attendu : ${pas}. Revois la cascade signal → pas → sécurité.`;
+      },
+      bravo() {
+        return `🐢🏅 Vigie exemplaire ! Tu viens d'écrire un vrai programme de décision :
+        données fiabilisées, aiguillage, veto de sécurité. C'est le même schéma que dans un
+        contrôle d'accès ou un pilote automatique. Fin du monde des conditions 🔀`;
       },
     },
   ],

@@ -4,9 +4,10 @@ import { celluleDe, THEME_DEFAUT } from '../engine.js';
 export default function Pond({ etang, run, onFin, theme = THEME_DEFAUT }) {
   const [frog, setFrog] = useState({ x: etang.frog.x, y: etang.frog.y });
   const [mangees, setMangees] = useState(() => new Set());
-  const [effet, setEffet] = useState(''); // '' | 'saut' | 'coule' | 'secoue'
+  const [effet, setEffet] = useState(''); // '' | 'saut' | 'coule' | 'secoue' | 'celebre' | 'triste'
   const [bulle, setBulle] = useState(null);
   const [splash, setSplash] = useState(false);
+  const [etincelles, setEtincelles] = useState(false); // ✨ de célébration (réussite)
   const etangRef = useRef(null);
   const onFinRef = useRef(onFin);
   onFinRef.current = onFin;
@@ -28,9 +29,11 @@ export default function Pond({ etang, run, onFin, theme = THEME_DEFAUT }) {
     setEffet('');
     setBulle(null);
     setSplash(false);
+    setEtincelles(false);
     if (!run) return;
 
     let annule = false;
+    let coulee = false; // la mascotte a fini sous l'eau : pas de mimique par-dessus
     const timers = [];
     const pause = ms => new Promise(r => timers.push(setTimeout(r, ms)));
 
@@ -55,6 +58,7 @@ export default function Pond({ etang, run, onFin, theme = THEME_DEFAUT }) {
           case 'splash':
             setSplash(true);
             setEffet('coule');
+            coulee = true;
             await pause(900);
             break;
           case 'bonk':
@@ -70,6 +74,7 @@ export default function Pond({ etang, run, onFin, theme = THEME_DEFAUT }) {
             setEffet('secoue');
             await pause(500);
             setEffet('coule');
+            coulee = true;
             await pause(500);
             setBulle(null);
             break;
@@ -83,6 +88,16 @@ export default function Pond({ etang, run, onFin, theme = THEME_DEFAUT }) {
         }
       }
       if (!annule) {
+        // Épilogue purement visuel selon le verdict déjà calculé par le
+        // moteur : célébration si réussite, mimique dépitée si échec « à
+        // sec » (après une noyade, la mascotte reste coulée). Non bloquant :
+        // onFin est appelé au même moment qu'avant, l'animation continue.
+        if (run.resultat?.statut === 'succes') {
+          setEffet('celebre');
+          setEtincelles(true);
+        } else if (!coulee) {
+          setEffet('triste');
+        }
         await pause(250);
         if (!annule) onFinRef.current();
       }
@@ -143,6 +158,13 @@ export default function Pond({ etang, run, onFin, theme = THEME_DEFAUT }) {
       {splash && (
         <div className="eclabousse" style={posStyle}>
           💦
+        </div>
+      )}
+      {etincelles && (
+        <div className="etincelles" style={posStyle} aria-hidden="true">
+          <span>✨</span>
+          <span>🎉</span>
+          <span>✨</span>
         </div>
       )}
     </div>

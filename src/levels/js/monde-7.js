@@ -19,6 +19,23 @@ export default {
     msgChute: x =>
       `🪤 Le canard s'est emmêlé dans les roseaux (case ${x}) ! Il ne peut nager que sur les cases dégagées.`,
   },
+  memo: `
+    <h3>Brancher</h3>
+    <pre>bouton.addEventListener("clic", maFonction);   // SANS ()
+bouton.addEventListener("clic", () => { … }); // écrit sur place</pre>
+    <h3>L'objet événement</h3>
+    <pre>clavier.addEventListener("touche", e => {
+  e.touche      // la touche pressée
+});
+// vraie page : "click", "keydown", e.key, e.target…</pre>
+    <h3>Débrancher</h3>
+    <pre>function surClic() { … }               // nommée !
+bouton.addEventListener("clic", surClic);
+bouton.removeEventListener("clic", surClic);  // LA MÊME fonction</pre>
+    <h3>Pièges classiques</h3>
+    <p>Le callback se passe <b>sans parenthèses</b>. Chaque élément n'appelle que
+    SES écouteurs. Une fléchée anonyme ne peut pas être débranchée — nomme
+    tes écouteurs dès que tu devras les retirer.</p>`,
   niveaux: [
     {
       titre: 'Écouter un événement',
@@ -26,7 +43,10 @@ export default {
       On <b>branche une fonction</b> sur un événement avec :
       <code>bouton.addEventListener("clic", maFonction);</code>
       À chaque événement, la fonction est appelée. ⚠️ On la passe <b>sans parenthèses</b> —
-      c'est le bouton qui l'appellera ! (Sur une vraie page, l'événement s'appelle <code>"click"</code>.)`,
+      c'est le bouton qui l'appellera ! (Sur une vraie page, l'événement s'appelle <code>"click"</code>.)
+      <br><br>💼 <b>Dans une vraie appli :</b> TOUT ce qui est interactif passe par là :
+      « Ajouter au panier », « Envoyer », « J'aime »… Une page web, c'est du HTML posé là
+      et des dizaines d'<code>addEventListener</code> qui attendent que quelque chose se passe.`,
       objectif: `Le public va cliquer <b>3 fois</b> sur le bouton. Branche la fonction <code>nage</code>
       sur l'événement <code>"clic"</code> du <code>bouton</code> : le canard avancera à chaque clic,
       jusqu'à la miette de pain 🍞 de la case 3.`,
@@ -125,7 +145,10 @@ export default {
       lecon: `📖 L'écouteur peut être une <b>fonction fléchée</b> écrite sur place :
       <code>bouton.addEventListener("clic", () =&gt; { ... });</code>
       Pratique quand la réaction n'existe pas toute prête :
-      tu écris exactement ce qui doit se passer à chaque événement.`,
+      tu écris exactement ce qui doit se passer à chaque événement.
+      <br><br>💼 <b>Dans une vraie appli :</b> la plupart des écouteurs réels sont écrits sur
+      place, en fléchée : <code>fermer.addEventListener("click", () =&gt;
+      fenetre.classList.add("cachee"))</code>. Court, lisible, à côté de l'élément concerné.`,
       objectif: `Cette fois, le public ne cliquera que <b>2 fois</b>, mais la miette 🍞 est sur la case 4 !
       Branche un écouteur fléché qui appelle <code>nage()</code> <b>deux fois</b> par clic.`,
       decortiquer: [
@@ -224,7 +247,11 @@ export default {
       lecon: `📖 L'écouteur reçoit un <b>objet événement</b> qui décrit ce qui s'est passé :
       <code>clavier.addEventListener("touche", e =&gt; { ... });</code>
       Ici, <code>e.touche</code> contient le nom de la touche pressée.
-      (Sur une vraie page : l'événement <code>"keydown"</code> et la propriété <code>e.key</code>.)`,
+      (Sur une vraie page : l'événement <code>"keydown"</code> et la propriété <code>e.key</code>.)
+      <br><br>💼 <b>Dans une vraie appli :</b> l'objet événement dit tout : <code>e.key</code>
+      pour les raccourcis clavier, <code>e.target</code> pour savoir quel élément a été cliqué,
+      <code>e.clientX/Y</code> pour le glisser-déposer. Un seul écouteur bien renseigné
+      remplace dix écouteurs aveugles.`,
       objectif: `Le public va pianoter ! À chaque touche pressée, <code>e.touche</code> vaut
       <code>"droite"</code> ou <code>"bas"</code>. Fais nager le canard dans la bonne direction
       avec <code>droite()</code> ou <code>bas()</code> — la suite de touches change à chaque situation !`,
@@ -339,7 +366,10 @@ export default {
       lecon: `📖 Une page peut avoir <b>plusieurs éléments</b> qui écoutent chacun leurs événements :
       chaque bouton a SES écouteurs, et seul le bouton cliqué appelle les siens.
       <code>boutonA.addEventListener("clic", faireA);</code>
-      <code>boutonB.addEventListener("clic", faireB);</code>`,
+      <code>boutonB.addEventListener("clic", faireB);</code>
+      <br><br>💼 <b>Dans une vraie appli :</b> un simple lecteur vidéo écoute déjà « lecture »,
+      « pause », « plein écran », la barre de progression, le volume… Une interface est un
+      orchestre d'éléments qui écoutent chacun leur partition, indépendamment les uns des autres.`,
       objectif: `Deux boutons commandent le canard : branche <code>droite</code> sur <code>boutonDroite</code>
       et <code>bas</code> sur <code>boutonBas</code>. Le public cliquera sur les deux,
       dans un ordre qui change à chaque situation !`,
@@ -459,7 +489,11 @@ boutonB.addEventListener("clic", faireB);
       titre: 'Débrancher un écouteur',
       lecon: `📖 <code>removeEventListener(type, fonction)</code> <b>débranche</b> un écouteur :
       l'événement ne l'appellera plus. ⚠️ Il faut passer <b>exactement la même fonction</b>
-      qu'au branchement — c'est pour ça qu'on lui donne un nom au lieu d'une fléchée anonyme !`,
+      qu'au branchement — c'est pour ça qu'on lui donne un nom au lieu d'une fléchée anonyme !
+      <br><br>💼 <b>Dans une vraie appli :</b> un écouteur jamais débranché continue de vivre
+      en coulisses : c'est la « fuite mémoire », qui ralentit les pages au fil du temps.
+      Brancher au montage, débrancher au démontage — en React, c'est exactement le rôle
+      du nettoyage de <code>useEffect</code>.`,
       objectif: `Le public va cliquer <b>5 fois</b>… mais la miette 🍞 est sur la case 3, et après,
       ce sont les roseaux ! Exécute le code pour voir le problème, puis complète <code>surClic</code> :
       quand <code>position()</code> vaut 3, débranche l'écouteur pour que le canard s'arrête.`,
@@ -557,7 +591,291 @@ bouton.removeEventListener("clic", surClic);  // il faut LA MÊME fonction
         return `Le canard est sur la case ${sim.frog.x} : il devait s'arrêter pile sur la miette de la case 3 !`;
       },
       bravo() {
-        return '🎉 Clics, touches, objet événement, removeEventListener : le canard réagit au quart de tour — exactement comme une vraie page web ! 🦆🖱️';
+        return "🎉 Débrancher au bon moment, c'est acquis ! Dernière représentation : le PROJET du grand stand 🦆";
+      },
+    },
+    {
+      titre: 'PROJET — Le grand stand de la mare',
+      lecon: `🦆 Jour de fête à la mare : le public commande le canard avec un <b>bouton</b> ET
+      un <b>clavier</b>, dans le désordre. Ton programme branche les deux, lit l'objet
+      événement… et surtout <b>sait s'arrêter</b> : à la miette, tout est débranché — le
+      public peut marteler les commandes, le canard reste bien au sec.
+      <br><br>💼 <b>Dans une vraie appli :</b> c'est le cycle de vie complet d'un composant
+      interactif : brancher plusieurs écouteurs nommés, réagir selon les détails de
+      l'événement, et tout nettoyer quand c'est fini pour ne rien laisser fuir. Ce projet
+      rassemble <b>tout le monde 7</b> : addEventListener, écouteurs multiples, objet
+      événement et removeEventListener.`,
+      objectif: `Écris deux réactions <b>nommées</b> : <code>surClic()</code> (le bouton →
+      <code>droite()</code>) et <code>surTouche(e)</code> (le clavier → <code>droite()</code>
+      ou <code>bas()</code> selon <code>e.touche</code>). Après chaque mouvement, si
+      <code>position()</code> vaut <b>3</b>, débranche <b>les deux</b> écouteurs. Branche le
+      tout — et laisse le public se déchaîner 🍞.`,
+      decortiquer: [
+        {
+          titre: 'Des réactions nommées, un garde-fou partagé',
+          code: `function surClic() { droite(); verifier(); }
+function surTouche(e) { …; verifier(); }
+
+function verifier() {          // appelé après CHAQUE mouvement
+  if (position() === 3) {
+    bouton.removeEventListener("clic", surClic);
+    clavier.removeEventListener("touche", surTouche);
+  }
+}
+// Nommées → débranchables. Anonymes → introuvables.`,
+        },
+        {
+          titre: 'Pourquoi débrancher ?',
+          code: `// Sans débranchement, le 4e clic du public...
+bouton._clic();   // → droite() → les roseaux 🪤
+
+// Avec : les événements suivants ne trouvent
+// plus personne au bout du fil. Le canard est
+// sourd aux commandes — et bien au sec.`,
+        },
+      ],
+      exos: [
+        {
+          type: 'predire',
+          enonce: `Pourquoi écrire <code>function surClic() { … }</code> plutôt qu'une fléchée
+          anonyme directement dans <code>addEventListener</code> ?`,
+          options: [
+            'les fonctions nommées sont plus rapides',
+            'pour pouvoir la débrancher ensuite avec removeEventListener',
+            'les fléchées ne marchent pas dans addEventListener',
+          ],
+          bonne: 1,
+          explication:
+            'removeEventListener exige LA MÊME fonction : une fléchée anonyme est impossible à redonner, donc impossible à débrancher.',
+        },
+        {
+          type: 'refactoriser',
+          enonce: `Les deux boutons font exactement la même chose, en double. Écris <b>une</b>
+          fonction nommée <code>surClic</code> et branche-la sur les deux (résultat inchangé :
+          <code>n</code> vaut <b>4</b>).`,
+          codeInitial:
+            'let n = 0;\nconst fab = () => ({ fns: [], addEventListener(t, fn) { this.fns.push(fn); }, cliquer() { this.fns.forEach(f => f()); } });\nconst boutonA = fab(), boutonB = fab();\nboutonA.addEventListener("clic", () => { n = n + 2; });\nboutonB.addEventListener("clic", () => { n = n + 2; });\nboutonA.cliquer();\nboutonB.cliquer();',
+          solution:
+            'let n = 0;\nconst fab = () => ({ fns: [], addEventListener(t, fn) { this.fns.push(fn); }, cliquer() { this.fns.forEach(f => f()); } });\nconst boutonA = fab(), boutonB = fab();\nfunction surClic() { n = n + 2; }\nboutonA.addEventListener("clic", surClic);\nboutonB.addEventListener("clic", surClic);\nboutonA.cliquer();\nboutonB.cliquer();',
+          extract: ['n'],
+          verifie: (v, code) => {
+            if (!/function\s+surClic/.test(code))
+              return 'Déclare une fonction nommée surClic, partagée par les deux boutons.';
+            if ((code.match(/n\s*=\s*n\s*\+\s*2/g) || []).length > 1)
+              return "Le corps « n = n + 2 » ne doit plus exister qu'en UN exemplaire.";
+            if (v.n !== 4) return 'Le comportement a changé ! n doit toujours valoir 4.';
+            return true;
+          },
+          indice:
+            'function surClic() { n = n + 2; } puis boutonA.addEventListener("clic", surClic); et pareil pour boutonB.',
+        },
+        {
+          type: 'lire',
+          enonce: `Lis le stand de tir <b>en entier</b>, puis remplace les trois <code>___</code> :
+          la propriété de l'événement, la méthode qui ferme le stand, et la variable affichée.`,
+          codeInitial: `// ── Le stand de tir aux miettes ──────────
+let score = 0;
+const cible = { fns: [], addEventListener(t, fn) { this.fns.push(fn); },
+  removeEventListener(t, fn) { this.fns = this.fns.filter(f => f !== fn); },
+  tirer(e) { this.fns.slice().forEach(f => f(e)); } };
+
+// Chaque tir rapporte ses points… jusqu'à 10
+function surTir(e) {
+  score = score + e.___;         // les points de CE tir
+  if (score >= 10) {
+    cible.___("tir", surTir);    // on ferme le stand
+  }
+}
+cible.addEventListener("tir", surTir);
+cible.tirer({ points: 4 });
+cible.tirer({ points: 7 });
+cible.tirer({ points: 5 });      // trop tard : stand fermé !
+parle(___);                      // affiche le score final`,
+          solution: `let score = 0;
+const cible = { fns: [], addEventListener(t, fn) { this.fns.push(fn); },
+  removeEventListener(t, fn) { this.fns = this.fns.filter(f => f !== fn); },
+  tirer(e) { this.fns.slice().forEach(f => f(e)); } };
+function surTir(e) {
+  score = score + e.points;
+  if (score >= 10) {
+    cible.removeEventListener("tir", surTir);
+  }
+}
+cible.addEventListener("tir", surTir);
+cible.tirer({ points: 4 });
+cible.tirer({ points: 7 });
+cible.tirer({ points: 5 });
+parle(score);`,
+          extract: ['score'],
+          verifie: (v, code) => {
+            if (v.score !== 11)
+              return 'score doit finir à 11 (4 + 7, le 3e tir arrive stand fermé) : lis e.points et débranche à 10.';
+            if (!/removeEventListener/.test(code))
+              return 'Le stand se ferme avec removeEventListener("tir", surTir).';
+            if (!/parle\s*\(\s*score\s*\)/.test(code))
+              return 'Le dernier trou : affiche la variable score.';
+            return true;
+          },
+          indice: "Trous dans l'ordre : points (e.points), removeEventListener, score.",
+        },
+        {
+          type: 'predire',
+          enonce: `L'écouteur <code>surClic</code> vient d'être débranché. Le public re-clique
+          sur le bouton : que se passe-t-il ?`,
+          options: [
+            "surClic s'exécute une dernière fois",
+            "rien : plus personne n'écoute cet événement",
+            'une erreur',
+          ],
+          bonne: 1,
+          explication:
+            "Un événement sans écouteur ne fait rien du tout — c'est silencieux et sans danger. Le canard reste sourd, et au sec.",
+        },
+      ],
+      codeInitial: `// ─── LE GRAND STAND DE LA MARE ──────────────────────
+// Le public va marteler bouton ET clavier, plus de
+// commandes qu'il n'en faut ! La miette est en x = 3 :
+// arrivé là, TOUT doit être débranché.
+
+// 1. RÉACTIONS — nommées (sinon, indébranchables !)
+function surClic() {
+  droite();
+}
+
+function surTouche(e) {
+  // e.touche vaut "droite" ou "bas"
+  droite();
+}
+
+// 2. ARRÊT — si position() vaut 3, débranche les deux
+
+// 3. BRANCHER
+bouton.addEventListener("clic", surClic);
+clavier.addEventListener("touche", surTouche);
+`,
+      indice:
+        'Écris function verifier() { if (position() === 3) { bouton.removeEventListener("clic", surClic); clavier.removeEventListener("touche", surTouche); } } et appelle verifier() à la fin de surClic ET de surTouche. Dans surTouche : if (e.touche === "droite") droite(); else bas();',
+      solution: `// 1. RÉACTIONS
+function surClic() {
+  droite();
+  verifier();
+}
+
+function surTouche(e) {
+  if (e.touche === "droite") {
+    droite();
+  } else {
+    bas();
+  }
+  verifier();
+}
+
+// 2. ARRÊT
+function verifier() {
+  if (position() === 3) {
+    bouton.removeEventListener("clic", surClic);
+    clavier.removeEventListener("touche", surTouche);
+  }
+}
+
+// 3. BRANCHER
+bouton.addEventListener("clic", surClic);
+clavier.addEventListener("touche", surTouche);`,
+      requis: [
+        {
+          re: /addEventListener\s*\(\s*["']clic["']/,
+          msg: 'Branche un écouteur sur le "clic" du bouton !',
+        },
+        {
+          re: /addEventListener\s*\(\s*["']touche["']/,
+          msg: 'Branche un écouteur sur la "touche" du clavier !',
+        },
+        {
+          re: /e\s*\.\s*touche|\(\s*\{\s*touche/,
+          msg: "Lis la direction dans l'objet événement : e.touche !",
+        },
+        {
+          re: /removeEventListener/,
+          msg: 'À la miette (x = 3), débranche tout avec removeEventListener !',
+        },
+      ],
+      scenarios: [
+        {
+          label: 'bouton, touche bas, bouton, bouton… + 2 commandes de trop',
+          env: {
+            sequence: [
+              ['clic'],
+              ['touche', 'bas'],
+              ['clic'],
+              ['clic'],
+              ['clic'],
+              ['touche', 'droite'],
+            ],
+          },
+          etang: etang(5, 2, 0, 0, [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [2, 1],
+            [3, 1, 'mouche'],
+          ]),
+        },
+        {
+          label: 'clavier seul : droite ×3, puis une commande de trop',
+          env: {
+            sequence: [['touche', 'droite'], ['touche', 'droite'], ['touche', 'droite'], ['clic']],
+          },
+          etang: etang(5, 1, 0, 0, [
+            [0, 0],
+            [1, 0],
+            [2, 0],
+            [3, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'mélange : clic, touche droite, clic, puis touche bas de trop',
+          env: {
+            sequence: [['clic'], ['touche', 'droite'], ['clic'], ['touche', 'bas']],
+          },
+          etang: etang(5, 2, 0, 0, [
+            [0, 0],
+            [1, 0],
+            [2, 0],
+            [3, 0, 'mouche'],
+          ]),
+        },
+      ],
+      api(sim) {
+        sim.bouton = cibleEvenements();
+        sim.clavier = cibleEvenements();
+        return {
+          bouton: sim.bouton,
+          clavier: sim.clavier,
+          droite: () => allerA(sim, sim.frog.x + 1, sim.frog.y),
+          bas: () => allerA(sim, sim.frog.x, sim.frog.y + 1),
+          position: () => sim.frog.x,
+        };
+      },
+      after(v, sim, env) {
+        try {
+          for (const ev of env.sequence) {
+            if (ev[0] === 'clic') sim.bouton._declencher('clic');
+            else sim.clavier._declencher('touche', { touche: ev[1] });
+          }
+        } catch (e) {
+          return traduireErreur(e);
+        }
+      },
+      check(sim) {
+        if (sim.frog.x === 3 && sim.mangees > 0) return true;
+        if (sim.frog.x > 3)
+          return `Le canard a dépassé la miette (case ${sim.frog.x}) : les commandes de trop sont passées. Débranche les DEUX écouteurs à la case 3 !`;
+        return `Le canard est en (${sim.frog.x},${sim.frog.y}) au lieu de la miette (x = 3). Vérifie surClic, surTouche et e.touche.`;
+      },
+      bravo() {
+        return `🦆🏅 Le stand ferme sur un triomphe ! Brancher, réagir selon l'événement,
+        tout débrancher à la fin : tu viens d'écrire le cycle de vie complet d'un composant
+        interactif — sans fuite. Fin du monde des événements 🖱️`;
       },
     },
   ],

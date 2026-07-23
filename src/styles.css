@@ -252,10 +252,14 @@ body {
     background 0.15s,
     border-color 0.15s,
     box-shadow 0.15s,
-    transform 0.06s;
+    transform 0.12s;
 }
-.btn:active {
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) {
   transform: translateY(1px);
+  transition-duration: 0.15s, 0.15s, 0.15s, 0.05s;
 }
 .btn:disabled {
   opacity: 0.5;
@@ -274,6 +278,9 @@ body {
 }
 .btn-executer:hover {
   background: var(--accent-fonce);
+  box-shadow:
+    var(--ombre-m),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 .btn-sec {
   background: var(--surface);
@@ -319,6 +326,9 @@ body {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 22px;
   align-items: start;
+  /* Entrée en douceur à chaque changement de niveau (le composant est
+     recréé via key={cle}). */
+  animation: apparait 0.3s ease;
 }
 .carte {
   background: var(--surface);
@@ -394,6 +404,7 @@ body {
 .puzzle-zones {
   max-width: 1680px;
   gap: 0;
+  animation: apparait 0.3s ease;
 }
 .zone {
   min-width: 0;
@@ -733,13 +744,23 @@ kbd {
 }
 .perso .corps.saut {
   animation: hop 0.45s ease-out;
+  transform-origin: 50% 100%;
 }
+/* Saut avec anticipation (squash & stretch) : la mascotte s'accroupit,
+   s'étire en l'air, puis amortit l'atterrissage. Même durée qu'avant
+   (0.45s) : le séquenceur de Pond n'est pas concerné. */
 @keyframes hop {
   0% {
     transform: translateY(0) scale(1);
   }
-  45% {
-    transform: translateY(-55%) scale(1.15);
+  15% {
+    transform: translateY(4%) scale(1.14, 0.8);
+  }
+  50% {
+    transform: translateY(-58%) scale(0.92, 1.16);
+  }
+  80% {
+    transform: translateY(2%) scale(1.08, 0.88);
   }
   100% {
     transform: translateY(0) scale(1);
@@ -767,6 +788,86 @@ kbd {
   }
   75% {
     transform: translateX(18%);
+  }
+}
+/* Célébration (réussite) : petits bonds joyeux avec balancement. */
+.perso .corps.celebre {
+  animation: celebre 0.55s ease-in-out 3;
+  transform-origin: 50% 100%;
+}
+@keyframes celebre {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  30% {
+    transform: translateY(-42%) rotate(-8deg) scale(1.08);
+  }
+  60% {
+    transform: translateY(-8%) rotate(6deg) scale(1.02);
+  }
+}
+/* Mimique d'échec « à sec » (mauvaise case, sans noyade) : la mascotte
+   se dandine puis s'affaisse, dépitée. */
+.perso .corps.triste {
+  animation: triste 0.9s ease forwards;
+  transform-origin: 50% 100%;
+}
+@keyframes triste {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateX(-8%) rotate(-6deg);
+  }
+  50% {
+    transform: translateX(8%) rotate(6deg);
+  }
+  100% {
+    transform: translateY(10%) rotate(-8deg) scale(0.94);
+    opacity: 0.85;
+  }
+}
+/* Étincelles de célébration : trois brins qui s'échappent de la mascotte. */
+.etincelles {
+  position: absolute;
+  z-index: 7;
+  pointer-events: none;
+}
+.etincelles span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: calc(var(--cell, 60px) * 0.3);
+  opacity: 0;
+  animation: etincelle 1s ease-out forwards;
+}
+.etincelles span:nth-child(1) {
+  animation-delay: 0.05s;
+  --dx: -140%;
+  --dy: -170%;
+}
+.etincelles span:nth-child(2) {
+  animation-delay: 0.2s;
+  --dx: -10%;
+  --dy: -220%;
+}
+.etincelles span:nth-child(3) {
+  animation-delay: 0.38s;
+  --dx: 120%;
+  --dy: -150%;
+}
+@keyframes etincelle {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(20deg);
   }
 }
 .bulle {
@@ -865,6 +966,14 @@ kbd {
   border: 1px solid var(--accent-bord);
   border-left: 3px solid var(--accent);
   color: var(--accent-texte);
+  /* La réussite mérite un peu plus de peps que le simple fondu. */
+  animation: feedback-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes feedback-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
 }
 .feedback.indice {
   background: var(--violet-doux);
@@ -909,6 +1018,14 @@ kbd {
   max-height: 85vh;
   overflow: auto;
   box-shadow: var(--ombre-l);
+  animation: panneau-entre 0.25s ease;
+}
+/* Entrée commune des panneaux modaux : léger scale + montée. */
+@keyframes panneau-entre {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
 }
 .panneau-niveaux h2 {
   margin: 0 0 16px;
@@ -974,11 +1091,13 @@ kbd {
   cursor: pointer;
   transition:
     background 0.15s,
-    border-color 0.15s;
+    border-color 0.15s,
+    transform 0.12s;
 }
 .puce:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent-texte);
+  transform: translateY(-1px) scale(1.06);
 }
 .puce:disabled {
   cursor: not-allowed;
@@ -1012,6 +1131,68 @@ kbd {
   border-color: var(--rouge);
 }
 
+/* ------- Fiche MÉMO du monde (antisèche) ------- */
+.panneau-memo {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px 28px;
+  max-width: 620px;
+  width: 100%;
+  max-height: 88vh;
+  overflow: auto;
+  box-shadow: var(--ombre-l);
+  animation: panneau-entre 0.25s ease;
+}
+.panneau-memo h2 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.memo-contenu {
+  line-height: 1.6;
+  font-size: 0.9rem;
+  color: var(--texte-lecon);
+}
+.memo-contenu h3 {
+  margin: 16px 0 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--encre-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.memo-contenu p {
+  margin: 6px 0;
+}
+.memo-contenu pre {
+  background: var(--code-bg);
+  color: var(--code-texte);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font: 12.5px/1.65 var(--police-code);
+  overflow: auto;
+  margin: 6px 0 10px;
+  border: 1px solid var(--code-bord);
+}
+.memo-contenu code {
+  background: var(--code-inline-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-family: var(--police-code);
+  font-size: 0.84em;
+  color: var(--code-inline-texte);
+}
+.memo-contenu pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
 /* ------- Présentation d'un monde (mascotte) ------- */
 .panneau-intro {
   background: var(--surface);
@@ -1022,7 +1203,7 @@ kbd {
   width: 100%;
   text-align: center;
   box-shadow: var(--ombre-l);
-  animation: apparait 0.25s ease;
+  animation: panneau-entre 0.25s ease;
 }
 .intro-emoji {
   display: grid;
@@ -1036,7 +1217,16 @@ kbd {
   border: 1px solid var(--accent-bord);
   border-radius: 50%;
   filter: drop-shadow(0 2px 4px rgba(16, 24, 40, 0.1));
-  animation: mascotteHop 1.6s ease-in-out infinite;
+  /* La mascotte surgit (ressort), puis sautille en boucle. */
+  animation:
+    intro-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+    mascotteHop 1.6s ease-in-out 0.5s infinite;
+}
+@keyframes intro-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
 }
 @keyframes mascotteHop {
   0%,
@@ -1247,7 +1437,7 @@ kbd {
   max-height: 88vh;
   overflow: auto;
   box-shadow: var(--ombre-l);
-  animation: apparait 0.25s ease;
+  animation: panneau-entre 0.25s ease;
 }
 .panneau-progression h2 {
   margin: 0 0 16px;
@@ -1878,6 +2068,47 @@ kbd {
   to {
     opacity: 0;
     transform: translate(-50%, 16px);
+  }
+}
+
+/* ------- Confettis (première réussite du dernier niveau d'un monde) -------
+   Décoration pure : superposition fixe non interactive, chaque brin tombe
+   puis s'efface (forwards → rien ne reste à l'écran). */
+.confettis {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  overflow: hidden;
+}
+.confettis i {
+  position: absolute;
+  top: -16px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti-chute 1.6s ease-in forwards;
+}
+.confettis i:nth-child(even) {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.confettis i:nth-child(3n) {
+  animation-timing-function: cubic-bezier(0.3, 0.4, 0.6, 1);
+}
+@keyframes confetti-chute {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(62vh) rotate(520deg);
   }
 }
 

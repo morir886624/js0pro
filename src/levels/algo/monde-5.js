@@ -10,6 +10,23 @@ export default {
   mascotte: grenouille(
     "Pour avancer, la grenouille s'appelle elle-même… Attention au cas de base, sinon elle saute pour toujours !",
   ),
+  memo: `
+    <h3>Le cas de base</h3>
+    <pre>if (n === 0) return 0;
+if (n === 1) return 1;</pre>
+    <h3>Factorielle</h3>
+    <pre>function factorielle(n) {
+  if (n &lt;= 1) return 1;
+  return n * factorielle(n - 1);
+}</pre>
+    <h3>Fibonacci</h3>
+    <pre>function fibonacci(n) {
+  if (n &lt;= 1) return n;
+  return fibonacci(n - 1) + fibonacci(n - 2);
+}</pre>
+    <h3>Pièges classiques</h3>
+    <p>Une fonction récursive doit toujours se rapprocher du cas de base. Sans ça, elle s'appelle à l'infini.
+    Et si tu changes l'ordre des retours, tu changes le résultat.</p>`,
   niveaux: [
     {
       titre: 'Le cas de base',
@@ -404,6 +421,154 @@ fibonacci(6)   // 8  (0, 1, 1, 2, 3, 5, 8)`,
       },
       bravo() {
         return '🎉 Cas de base, appels récursifs, Fibonacci : la récursivité est domptée ! 🌀🐸';
+      },
+    },
+    {
+      titre: "PROJET — L'escalier spiralé",
+      lecon: `📖 Une vraie fonction récursive ne fait pas qu'« appeler la même chose » : elle sait
+      quand s'arrêter et comment revenir. Ici, la grenouille doit calculer une valeur selon le mode :
+      <b>factorielle</b> pour multiplier en descendant, <b>Fibonacci</b> pour additionner les deux pas précédents.
+      <br><br>💼 <b>Dans une vraie appli :</b> les arbres, les menus imbriqués, les parcours de dossiers
+      et les calculs combinatoires utilisent exactement ce genre de fonction. Ce projet rassemble
+      <b>tout le monde 5</b> : cas de base, factorielle et Fibonacci.`,
+      objectif: `Écris <code>calculer(n, mode)</code> : si <code>mode</code> vaut <code>"factorielle"</code>,
+      renvoie la factorielle de <code>n</code> ; sinon, renvoie le nombre de Fibonacci <code>n</code>.
+      La valeur obtenue détermine la case où la grenouille doit finir.`,
+      decortiquer: [
+        {
+          titre: 'Factorielle récursive',
+          code: `function factorielle(n) {
+  if (n <= 1) return 1;      // cas de base
+  return n * factorielle(n - 1);
+}
+// factorielle(4) = 24`,
+        },
+        {
+          titre: 'Fibonacci récursive',
+          code: `function fibonacci(n) {
+  if (n <= 1) return n;      // cas de base
+  return fibonacci(n - 1) + fibonacci(n - 2);
+}
+// fibonacci(6) = 8`,
+        },
+      ],
+      exos: [
+        {
+          type: 'predire',
+          enonce: `Sans cas de base, une fonction récursive… ?`,
+          options: ["s'arrête toute seule", "s'appelle à l'infini"],
+          bonne: 1,
+          explication: "Sans cas de base, la fonction continue de s'appeler sans jamais s'arrêter.",
+        },
+        {
+          type: 'bug',
+          enonce: `Le mode <code>factorielle</code> marche, mais l'appel récursif oublie l'argument <code>mode</code>. Corrige.`,
+          extract: ['calculer'],
+          codeInitial:
+            'function calculer(n, mode) {\n  if (mode === "factorielle") {\n    if (n <= 1) return 1;\n    return n * calculer(n - 1);\n  }\n  if (n <= 1) return n;\n  return calculer(n - 1) + calculer(n - 2);\n}',
+          solution:
+            'function calculer(n, mode) {\n  if (mode === "factorielle") {\n    if (n <= 1) return 1;\n    return n * calculer(n - 1, mode);\n  }\n  if (n <= 1) return n;\n  return calculer(n - 1, mode) + calculer(n - 2, mode);\n}',
+          verifie: v =>
+            (typeof v.calculer === 'function' && v.calculer(4, 'factorielle') === 24) ||
+            'Pense à transmettre mode dans les appels récursifs.',
+          indice: 'Passe mode dans calculer(n - 1, mode) et calculer(n - 2, mode).',
+        },
+        {
+          type: 'lire',
+          enonce: `Lis la fonction <b>en entier</b>, puis complète les trois trous.`,
+          extract: ['position'],
+          codeInitial: `function calculer(n, mode) {
+  if (mode === "factorielle") {
+    if (n <= 1) return 1;
+    return n * calculer(n - 1, mode);
+  }
+  if (n <= 1) return n;
+  return calculer(n - 1, mode) + calculer(___, mode);
+}
+
+let position = calculer(6, "fibonacci");`,
+          solution: `function calculer(n, mode) {
+  if (mode === "factorielle") {
+    if (n <= 1) return 1;
+    return n * calculer(n - 1, mode);
+  }
+  if (n <= 1) return n;
+  return calculer(n - 1, mode) + calculer(n - 2, mode);
+}
+
+let position = calculer(6, "fibonacci");`,
+          verifie: v =>
+            v.position === 8 ||
+            v.position === 24 ||
+            'Le résultat doit correspondre à la fonction récursive complétée.',
+          indice: 'n - 2, puis garde les deux cas de base.',
+        },
+        {
+          type: 'predire',
+          enonce: `Pour <code>fibonacci(6)</code>, le résultat final vaut… ?`,
+          options: ['6', '8', '12'],
+          bonne: 1,
+          explication: 'La suite de Fibonacci donne 0, 1, 1, 2, 3, 5, 8 : le 6e terme vaut 8.',
+        },
+      ],
+      codeInitial:
+        '// Écris calculer(n, mode) : factorielle OU Fibonacci selon le mode.\n\nlet position = calculer(n, mode);\n',
+      indice:
+        'Si mode === "factorielle", multiplie en descendant ; sinon, additionne calculer(n - 1, mode) et calculer(n - 2, mode).',
+      solution: `function calculer(n, mode) {
+  if (mode === "factorielle") {
+    if (n <= 1) return 1;
+    return n * calculer(n - 1, mode);
+  }
+  if (n <= 1) return n;
+  return calculer(n - 1, mode) + calculer(n - 2, mode);
+}
+
+let position = calculer(n, mode);`,
+      requis: [
+        { re: /function\s+calculer/, msg: 'Garde une fonction calculer(n, mode) !' },
+        { re: /mode/, msg: 'Le mode doit choisir la bonne formule !' },
+        { re: /calculer\(n\s*-\s*1/, msg: 'Il faut des appels récursifs vers n - 1 !' },
+      ],
+      scenarios: [
+        {
+          label: 'mode factorielle',
+          env: { n: 3, mode: 'factorielle' },
+          etang: etang(7, 1, 0, 0, [
+            [0, 0],
+            [6, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'mode fibonacci',
+          env: { n: 6, mode: 'fibonacci' },
+          etang: etang(9, 1, 0, 0, [
+            [0, 0],
+            [8, 0, 'mouche'],
+          ]),
+        },
+      ],
+      extract: ['position'],
+      after(v, sim, env) {
+        function factorielle(n) {
+          if (n <= 1) return 1;
+          return n * factorielle(n - 1);
+        }
+        function fibonacci(n) {
+          if (n <= 1) return n;
+          return fibonacci(n - 1) + fibonacci(n - 2);
+        }
+        const attendu = env.mode === 'factorielle' ? factorielle(env.n) : fibonacci(env.n);
+        if (v.position !== attendu)
+          return `Le résultat attendu est ${attendu}, mais position vaut ${v.position}.`;
+        allerA(sim, v.position, 0);
+      },
+      check(sim) {
+        if (sim.mangees > 0) return true;
+        return "La récursion n'a pas encore mené la grenouille à la bonne case.";
+      },
+      bravo() {
+        return '🎉 Cas de base, factorielle et Fibonacci : tu sais maintenant écrire une vraie fonction récursive ! 🌀🐸';
       },
     },
   ],

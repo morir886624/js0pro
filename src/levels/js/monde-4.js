@@ -19,13 +19,36 @@ export default {
     msgChute: x =>
       `💦 Plouf ! Le castor est tombé à l'eau (case ${x}) et le courant l'emporte loin du barrage. Il ne peut marcher que sur les nénuphars !`,
   },
+  memo: `
+    <h3>Déclarer et appeler</h3>
+    <pre>function nom(param) {
+  return resultat;          // sans return : undefined !
+}
+nom(argument);              // les () exécutent la fonction
+
+const f = n => n * 2;       // fléchée : function + return en un</pre>
+    <h3>Paramètres</h3>
+    <pre>function f(a, b = 2) { … }   // b vaut 2 si absent
+function f(...args) { … }    // rest : tout dans un tableau
+Math.max(...tableau)         // spread : étale un tableau</pre>
+    <h3>Les fonctions sont des valeurs</h3>
+    <pre>repete(3, marche);    // callback : SANS parenthèses
+// repete(3, marche()) passerait le RÉSULTAT de marche</pre>
+    <h3>Pièges classiques</h3>
+    <p>Déclarer n'exécute pas — il faut appeler avec <code>()</code>.
+    Sans <code>return</code>, le résultat est <code>undefined</code>.
+    En callback, pas de parenthèses.</p>`,
   niveaux: [
     {
       titre: 'Ta première fonction',
       lecon: `📖 Une <b>fonction</b> est une recette à laquelle on donne un nom :
       <code>function direBonjour() { console.log("Au boulot !"); }</code>
       La déclarer ne l'exécute pas ! Pour l'exécuter, on <b>l'appelle</b> avec ses parenthèses :
-      <code>direBonjour();</code> — autant de fois qu'on veut.`,
+      <code>direBonjour();</code> — autant de fois qu'on veut.
+      <br><br>💼 <b>Dans une vraie appli :</b> tout le code vit dans des fonctions —
+      <code>envoyerMessage()</code>, <code>afficherPanier()</code>, <code>validerFormulaire()</code>.
+      Découper un programme en fonctions bien nommées, c'est LA compétence qui sépare
+      un script jetable d'une application qu'une équipe peut faire grandir.`,
       objectif: `Crée une fonction <code>doublePas()</code> qui appelle <code>marche()</code> <b>deux fois</b>,
       puis appelle <code>doublePas()</code> deux fois : le castor fera 4 pas jusqu'au rondin 🪵.`,
       decortiquer: [
@@ -109,7 +132,11 @@ saluer();                  // on peut rappeler autant qu'on veut`,
       lecon: `📖 Un <b>paramètre</b> rend une fonction réglable :
       <code>function repeter(n) { ... }</code> — à l'intérieur, <code>n</code> contient
       la valeur passée à l'appel : <code>repeter(3)</code> → n vaut 3.
-      Une même fonction peut ainsi faire des choses différentes selon l'appel !`,
+      Une même fonction peut ainsi faire des choses différentes selon l'appel !
+      <br><br>💼 <b>Dans une vraie appli :</b> <code>envoyerEmail(destinataire)</code> sert pour
+      mille destinataires, <code>chercher(motCle)</code> pour mille recherches. Sans paramètres,
+      il faudrait une fonction par cas — les paramètres transforment une recette figée
+      en outil universel.`,
       objectif: `Complète <code>transporte(n)</code> pour qu'elle appelle <code>marche()</code> <b>n fois</b>
       (avec une boucle !). Les appels <code>transporte(3)</code> puis <code>transporte(2)</code> mèneront le castor à la case 5.`,
       decortiquer: [
@@ -196,7 +223,11 @@ repeter(7);                // n vaut 7 : même fonction, autre valeur`,
       lecon: `📖 Avec <code>return</code>, une fonction <b>renvoie un résultat</b> qu'on peut réutiliser :
       <code>function double(n) { return n * 2; }</code>
       <code>let d = double(4);</code> → d vaut 8.
-      Sans return, la fonction renvoie <code>undefined</code> — rien du tout !`,
+      Sans return, la fonction renvoie <code>undefined</code> — rien du tout !
+      <br><br>💼 <b>Dans une vraie appli :</b> <code>calculerTotal(panier)</code> renvoie un
+      nombre que trois écrans réutilisent : le panier, la page de paiement, l'email de
+      confirmation. Une fonction qui <b>renvoie</b> au lieu d'afficher est réutilisable
+      partout — c'est pour ça qu'on sépare toujours calcul et affichage.`,
       objectif: `Le castor additionne ses piles de rondins ! Écris la fonction <code>somme(a, b)</code> qui <b>renvoie</b> l'addition de ses deux paramètres.
       Si elle est correcte, le castor marchera jusqu'à la case <code>somme(2, 3)</code> — pile le rondin 🪵 !`,
       decortiquer: [
@@ -289,7 +320,11 @@ let d = double(4);  // d vaut 8
       lecon: `📖 La <b>fonction fléchée</b> est une écriture courte :
       <code>const double = n =&gt; n * 2;</code>
       se lit « double est la fonction qui, à n, associe n * 2 ».
-      Pas besoin de <code>return</code> ni d'accolades quand il n'y a qu'une expression !`,
+      Pas besoin de <code>return</code> ni d'accolades quand il n'y a qu'une expression !
+      <br><br>💼 <b>Dans une vraie appli :</b> le JavaScript moderne est truffé de fléchées,
+      surtout en callback : <code>prix.filter(p =&gt; p &lt; 10)</code>,
+      <code>bouton.addEventListener("click", () =&gt; ouvrir())</code>. Tu en liras
+      (et écriras) des dizaines par jour.`,
       objectif: `Écris <code>triple</code> en <b>fonction fléchée</b> : elle renvoie son paramètre multiplié par 3.
       Le castor marchera jusqu'à la case <code>triple(2)</code>, où l'attend un rondin 🪵.`,
       decortiquer: [
@@ -376,7 +411,11 @@ const salut = () => "coucou"; // sans paramètre : parenthèses vides`,
       lecon: `📖 En JavaScript, une fonction est une valeur comme une autre :
       on peut la <b>passer en paramètre</b> à une autre fonction (un « callback »).
       ⚠️ On passe la fonction <b>sans parenthèses</b> : <code>repete(3, marche)</code>
-      — avec <code>marche()</code>, on passerait son <i>résultat</i>, pas la fonction !`,
+      — avec <code>marche()</code>, on passerait son <i>résultat</i>, pas la fonction !
+      <br><br>💼 <b>Dans une vraie appli :</b> tout l'événementiel repose sur les callbacks :
+      « au clic, exécute ceci », « quand la réponse arrive, fais cela », « dans 3 secondes,
+      lance ça ». Donner une fonction à exécuter <b>plus tard</b>, c'est le cœur du
+      JavaScript interactif.`,
       objectif: `La fonction <code>repete(n, fn)</code> appelle <code>fn</code> n fois.
       Utilise-la pour faire marcher le castor <b>3 fois</b> : passe-lui le nombre 3 et la fonction <code>marche</code>.`,
       decortiquer: [
@@ -475,7 +514,11 @@ repete(3, coucou);         // sans () : on passe la fonction, pas son résultat`
       lecon: `📖 Un paramètre peut avoir une <b>valeur par défaut</b>, utilisée quand on ne le fournit pas :
       <code>function saluer(nom = "toi") { return "Bonjour " + nom; }</code>.
       <code>saluer()</code> → « Bonjour toi » ; <code>saluer("Léo")</code> → « Bonjour Léo ».
-      Plus besoin de vérifier soi-même si l'argument manque !`,
+      Plus besoin de vérifier soi-même si l'argument manque !
+      <br><br>💼 <b>Dans une vraie appli :</b> les fonctions offrent des options sans les imposer :
+      <code>trier(liste, ordre = "croissant")</code>, <code>zoomer(niveau = 1)</code>.
+      L'appel courant reste court, le cas particulier reste possible — c'est ce qui rend
+      une bibliothèque agréable à utiliser.`,
       objectif: `Écris la fonction <code>distance(pas = 2)</code> qui <b>renvoie</b> <code>pas</code>,
       avec <code>2</code> par défaut. Sans argument, le castor marchera jusqu'à la case <code>distance()</code> = 2 🪵.`,
       decortiquer: [
@@ -574,7 +617,11 @@ puissance(5, 3);   // 125 (exposant = 3)`,
       <b>rest</b> rassemble un nombre variable d'arguments dans un tableau —
       <code>function somme(...nombres) { … }</code> ;
       <b>spread</b> fait l'inverse, il <b>étale</b> un tableau —
-      <code>const b = [...a, 4];</code> ou <code>Math.max(...a)</code>.`,
+      <code>const b = [...a, 4];</code> ou <code>Math.max(...a)</code>.
+      <br><br>💼 <b>Dans une vraie appli :</b> le spread copie sans abîmer l'original :
+      <code>const nouveauPanier = [...panier, article]</code> — le panier d'avant reste intact
+      (indispensable en React !). Et le rest permet à <code>console.log</code> d'accepter
+      1 ou 100 arguments.`,
       objectif: `Écris <code>total(...nombres)</code> qui <b>additionne tous</b> ses arguments, quel que soit leur nombre.
       Le castor marchera jusqu'à la case <code>total(1, 2)</code> = 3 🪵.`,
       decortiquer: [
@@ -667,7 +714,246 @@ const b = [...a, 3];          // spread : b vaut [1, 2, 3]`,
         return `Le castor est sur la case ${sim.frog.x} au lieu de la case 3.`;
       },
       bravo() {
-        return "🎉 Les fonctions n'ont plus de secret : déclaration, paramètres, défauts, rest/spread, return, fléchées et callbacks ! Le barrage est solide. ⚙️🦫";
+        return '🎉 Rest et spread maîtrisés ! Il reste à assembler la boîte à outils complète : le PROJET du barrage 🦫';
+      },
+    },
+    {
+      titre: 'PROJET — Le chantier du barrage',
+      lecon: `🦫 Grand jour sur le chantier : le castor reçoit des chargements de rondins de
+      taille variable, parfois un bonus d'énergie… et un règlement strict (jamais plus de
+      8 pas par voyage). Plutôt qu'un gros bloc de code, tu vas construire une <b>boîte à
+      outils</b> : trois petites fonctions, chacune avec un seul travail, qui s'appellent
+      entre elles.
+      <br><br>💼 <b>Dans une vraie appli :</b> c'est comme ça qu'on écrit du code
+      professionnel : des petites fonctions à responsabilité unique
+      (<code>total</code> → additionner, <code>plafonne</code> → limiter,
+      <code>distanceFinale</code> → composer les deux), testables séparément et
+      réutilisables ailleurs. Ce projet rassemble <b>tout le monde 4</b> : déclaration,
+      paramètres, défauts, rest/spread, return et fléchées.`,
+      objectif: `Construis la boîte à outils : <code>total(...nombres)</code> additionne
+      <b>tous</b> ses arguments (rest) ; <code>plafonne</code>, une <b>fléchée</b>, limite
+      une distance à <code>pasMax</code> ; <code>distanceFinale(d, bonus = 0)</code> ajoute
+      le bonus (0 par défaut) puis plafonne. Calcule <code>cible</code> avec
+      <code>charges</code> (un tableau : spread !) et <code>bonus</code>, puis
+      <code>marcheA(cible)</code>.`,
+      decortiquer: [
+        {
+          titre: 'Une boîte à outils, pas un gros bloc',
+          code: `// Trois petites fonctions à responsabilité unique :
+function total(...n) { /* additionner */ }
+const plafonne = d => { /* limiter */ };
+function distanceFinale(d, bonus = 0) {
+  return plafonne(d + bonus);   // composer les deux autres
+}
+// Chacune se comprend, se teste et se réutilise seule.`,
+        },
+        {
+          titre: "Le trajet d'une donnée",
+          code: `// charges = [2, 3], bonus = 1, pasMax = 8
+total(...charges)          // spread → total(2, 3) → 5
+distanceFinale(5, 1)       // 5 + 1 = 6, puis plafonne(6)
+plafonne(6)                // 6 ≤ 8 → 6
+marcheA(6)                 // le castor part case 6`,
+        },
+      ],
+      exos: [
+        {
+          type: 'predire',
+          enonce: `<code>function f(x = 5) { return x; }</code> — que renvoie
+          <code>f(undefined)</code> ?`,
+          options: ['undefined', '5', 'une erreur'],
+          bonne: 1,
+          explication:
+            "Passer undefined, c'est comme ne rien passer : la valeur par défaut prend le relais. Pratique quand une donnée absente traverse ton code !",
+        },
+        {
+          type: 'refactoriser',
+          enonce: `Trois fois le même calcul copié-collé… Écris une fonction <code>carre(n)</code>
+          (classique ou fléchée) et utilise-la trois fois — mêmes résultats (9, 25, 49).`,
+          codeInitial: 'let aire1 = 3 * 3;\nlet aire2 = 5 * 5;\nlet aire3 = 7 * 7;',
+          solution:
+            'const carre = n => n * n;\nlet aire1 = carre(3);\nlet aire2 = carre(5);\nlet aire3 = carre(7);',
+          extract: ['aire1', 'aire2', 'aire3'],
+          verifie: (v, code) => {
+            if (!/function|=>/.test(code))
+              return 'Déclare une fonction carre (function ou fléchée).';
+            if (/3\s*\*\s*3|5\s*\*\s*5|7\s*\*\s*7/.test(code))
+              return 'Plus aucun calcul copié-collé : chaque aire passe par carre(...).';
+            if (v.aire1 !== 9 || v.aire2 !== 25 || v.aire3 !== 49)
+              return 'Le comportement a changé ! Les aires doivent rester 9, 25 et 49.';
+            return true;
+          },
+          indice: 'const carre = n => n * n; puis let aire1 = carre(3); etc.',
+        },
+        {
+          type: 'lire',
+          enonce: `Lis l'atelier du castor <b>en entier</b>, puis remplace les trois
+          <code>___</code> : le mot-clé qui renvoie, la valeur renvoyée quand la charge dépasse,
+          et la variable affichée.`,
+          codeInitial: `// ── L'atelier du castor ──────────────────
+// Additionne tous les poids reçus (rest)
+function total(...poids) {
+  let somme = 0;
+  for (const p of poids) somme = somme + p;
+  ___ somme;                // renvoie le résultat
+}
+
+// Limite une charge au maximum autorisé
+const limite = (charge, max = 10) =>
+  charge > max ? ___ : charge;
+
+// Le chargement du jour
+let brut = total(4, 5, 6);
+let charge = limite(brut);
+parle(___);                 // affiche la charge retenue`,
+          solution: `function total(...poids) {
+  let somme = 0;
+  for (const p of poids) somme = somme + p;
+  return somme;
+}
+const limite = (charge, max = 10) => (charge > max ? max : charge);
+let brut = total(4, 5, 6);
+let charge = limite(brut);
+parle(charge);`,
+          extract: ['brut', 'charge'],
+          verifie: (v, code) => {
+            if (v.brut !== 15) return 'total(4, 5, 6) doit renvoyer 15 — il manque le return ?';
+            if (v.charge !== 10)
+              return '15 dépasse le max (10) : la limite doit renvoyer max, donc 10.';
+            if (!/parle\s*\(\s*charge\s*\)/.test(code))
+              return 'Le dernier trou : affiche la variable charge avec parle(charge).';
+            return true;
+          },
+          indice: "Trous dans l'ordre : return, max (la valeur plafond), charge.",
+        },
+        {
+          type: 'predire',
+          enonce: `<code>charges</code> vaut <code>[2, 3]</code> et <code>total</code> attend des
+          nombres séparés. Comment l'appeler ?`,
+          options: ['total(charges)', 'total(...charges)', 'total[charges]'],
+          bonne: 1,
+          explication:
+            'Le spread étale le tableau en arguments séparés : total(...charges) équivaut à total(2, 3).',
+        },
+      ],
+      codeInitial: `// ─── LE CHANTIER DU BARRAGE ─────────────────────────
+// Données : charges (un TABLEAU de rondins) et bonus
+// (un nombre… ou undefined !). Règle : 8 pas max.
+
+// 1. CONFIGURER
+const pasMax = 8;
+
+// 2. OUTILS — ta boîte à outils
+//    total(...nombres) : additionne TOUS ses arguments
+function total() {
+  return 0;
+}
+
+//    plafonne : une FLÉCHÉE qui limite d à pasMax
+const plafonne = null;
+
+//    distanceFinale(d, bonus = 0) : d + bonus, plafonné
+function distanceFinale(d) {
+  return d;
+}
+
+// 3. CALCULER — la case cible (pense au spread !)
+let cible = 0;
+
+// 4. AGIR
+marcheA(cible);
+`,
+      indice:
+        'total : function total(...nombres) { let s = 0; for (const n of nombres) s = s + n; return s; }. plafonne : d => (d > pasMax ? pasMax : d). distanceFinale(d, bonus = 0) : return plafonne(d + bonus). Puis cible = distanceFinale(total(...charges), bonus).',
+      solution: `// 1. CONFIGURER
+const pasMax = 8;
+
+// 2. OUTILS
+function total(...nombres) {
+  let s = 0;
+  for (const n of nombres) {
+    s = s + n;
+  }
+  return s;
+}
+
+const plafonne = d => (d > pasMax ? pasMax : d);
+
+function distanceFinale(d, bonus = 0) {
+  return plafonne(d + bonus);
+}
+
+// 3. CALCULER
+let cible = distanceFinale(total(...charges), bonus);
+
+// 4. AGIR
+marcheA(cible);`,
+      requis: [
+        {
+          re: /\.\.\./,
+          msg: "total rassemble ses arguments avec le rest (...) — et le tableau charges s'étale avec le spread !",
+        },
+        { re: /=>/, msg: 'plafonne doit être une fonction fléchée (=>) !' },
+        { re: /=\s*0\s*\)/, msg: 'Donne au bonus une valeur par défaut : (d, bonus = 0).' },
+      ],
+      scenarios: [
+        {
+          label: 'charges [2, 3], bonus 1 → case 6',
+          env: { charges: [2, 3], bonus: 1 },
+          etang: etang(10, 1, 0, 0, [
+            [0, 0],
+            [6, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'gros chargement [4, 5], bonus 2 → plafonné à 8',
+          env: { charges: [4, 5], bonus: 2 },
+          etang: etang(10, 1, 0, 0, [
+            [0, 0],
+            [8, 0, 'mouche'],
+          ]),
+        },
+        {
+          label: 'bonus absent (undefined) → défaut 0',
+          env: { charges: [1, 2], bonus: undefined },
+          etang: etang(10, 1, 0, 0, [
+            [0, 0],
+            [3, 0, 'mouche'],
+          ]),
+        },
+      ],
+      api(sim) {
+        return { marcheA: x => allerA(sim, x, 0) };
+      },
+      extract: ['total', 'distanceFinale', 'cible'],
+      after(v) {
+        if (typeof v.total !== 'function') return 'Il faut une fonction total(...nombres) !';
+        if (typeof v.distanceFinale !== 'function')
+          return 'Il faut une fonction distanceFinale(d, bonus = 0) !';
+        try {
+          if (v.total(1, 2, 3) !== 6)
+            return 'total(1, 2, 3) doit renvoyer 6 — additionne TOUS les arguments (rest).';
+          if (v.total() !== 0) return 'total() sans argument doit renvoyer 0.';
+          if (v.distanceFinale(3) !== 3)
+            return 'distanceFinale(3) doit renvoyer 3 (bonus par défaut : 0).';
+          if (v.distanceFinale(5, 10) !== 8)
+            return 'distanceFinale(5, 10) doit renvoyer 8 : le plafond pasMax = 8 !';
+        } catch (e) {
+          return traduireErreur(e);
+        }
+        if (typeof v.cible !== 'number')
+          return 'cible doit contenir un nombre calculé avec ta boîte à outils.';
+      },
+      check(sim, v, env) {
+        const brut = env.charges.reduce((a, b) => a + b, 0) + (env.bonus ?? 0);
+        const attendu = Math.min(brut, 8);
+        if (sim.frog.x === attendu && sim.mangees > 0) return true;
+        return `Le castor est en case ${sim.frog.x}, le rondin en case ${attendu}. Trajet attendu : total(...charges) → + bonus → plafonné à 8.`;
+      },
+      bravo() {
+        return `🦫🏅 Barrage terminé ! Trois petites fonctions composées entre elles, chacune
+        avec un seul travail : c'est exactement comme ça qu'on architecture le code d'une
+        vraie application. Fin du monde des fonctions ⚙️`;
       },
     },
   ],
